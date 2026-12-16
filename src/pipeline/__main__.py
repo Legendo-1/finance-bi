@@ -6,6 +6,8 @@ import sys
 
 from .config import get_settings
 from .db import connect
+from .extract import run_extract
+from .logsetup import setup_logging
 from .sqlrunner import run_scripts, script_files
 
 
@@ -33,11 +35,20 @@ def cmd_init_db(_: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_extract(args: argparse.Namespace) -> int:
+    """Load new SEC filings into stg.companyfacts."""
+    setup_logging()
+    return 0 if run_extract(args.ticker) else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="pipeline", description="finance-bi data pipeline")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("check", help="verify configuration and database connectivity").set_defaults(func=cmd_check)
     sub.add_parser("init-db", help="create/upgrade the database from sql/NNN_*.sql").set_defaults(func=cmd_init_db)
+    p = sub.add_parser("extract", help="load new SEC filings into staging (incremental)")
+    p.add_argument("--ticker", action="append", help="only this ticker (repeatable); default: data/companies.csv")
+    p.set_defaults(func=cmd_extract)
 
     args = parser.parse_args(argv)
     return args.func(args)

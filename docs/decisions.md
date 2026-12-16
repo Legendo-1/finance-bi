@@ -20,3 +20,14 @@ Short notes on what was built and why, phase by phase.
 - **CIK stored as `int`**: the 10-digit zero-padding is only a URL format.
 - **`fy`/`fp` kept in staging but not trusted later**: they describe the filing, not the fact (prior-year comparatives carry the current filing's fiscal year).
 - **`stg.guidance` has no key constraint** on purpose: it holds hand-entered data, and duplicates are reported by DQ checks instead of failing the load.
+
+## Extract from SEC EDGAR (P2)
+
+- **Source**: `company_tickers.json` (ticker → CIK) and the XBRL `companyfacts` API (all facts a company has ever reported, one JSON per company). Only the `us-gaap` taxonomy is loaded.
+- **Incremental by accession number**: the API always returns the full history, but a filing never changes once filed. Facts whose accession number is already in `etl.loaded_filing` are skipped, so a re-run loads 0 rows. The cost saved is database work; the download itself is one request per company either way.
+- **One transaction per company** inserts the facts *and* registers their filings, so a crash can never leave facts without a `loaded_filing` row (which would cause duplicates on the next run) or the other way round. One company failing does not stop the others; the run is logged as failed and can simply be re-run.
+- **Fair access**: User-Agent with contact email from `.env`, max 8 requests/second (SEC limit is 10), retries with exponential backoff (honouring `Retry-After`) on 429/5xx and network errors, 30 s timeout. 4xx errors other than 429 are not retried.
+- **Bulk insert** with pyodbc `fast_executemany`: ~30k rows per company in about a second.
+- **Values parsed via `Decimal(str(x))`**, not straight from the JSON float, so 0.1 stays exactly 0.1.
+- **Run log**: every run gets a row in `etl.etl_run_log` (status, rows loaded, errors) and a log file `logs/etl_YYYYMMDD.log`. Facts carry the `run_id` that loaded them.
+- **Observed in the data**: ~590k facts for 20 companies, filings since 2009, no duplicates on the natural key. The same quarter appears in several filings (e.g. MSFT Jul–Sep 2024 revenue in the 10-Q for that quarter and again as a comparative a year later) — handled in the core layer by taking the latest filed value.

@@ -15,6 +15,7 @@ pip install -r requirements.txt
 Copy-Item .env.example .env   # then set SEC_USER_AGENT to "<app name> <your email>"
 python -m pipeline check
 python -m pipeline init-db   # create FinanceDW, schemas and tables (safe to re-run)
+python -m pipeline extract   # load new SEC filings into staging (incremental)
 ```
 
 ## Repository layout
@@ -24,5 +25,5 @@ python -m pipeline init-db   # create FinanceDW, schemas and tables (safe to re-
 | `src/pipeline/` | Python extract/orchestration code |
 | `sql/` | Numbered, re-runnable SQL scripts (schemas, tables, procedures) |
 | `tests/` | pytest tests |
-| `data/` | Templates and reference files only — no downloaded data |
+| `data/` | `companies.csv` (selected tickers and sectors) and templates — no downloaded data |
 | `docs/` | Design decisions and Power BI specification |
