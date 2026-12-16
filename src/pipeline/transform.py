@@ -9,8 +9,9 @@ from .sqlrunner import run_batch
 log = logging.getLogger(__name__)
 
 # In dependency order. Each procedure manages its own transaction.
+# usp_load_core rebuilds dimensions and facts together in one transaction.
 PROCEDURES = [
-    "core.usp_load_dimensions",
+    "core.usp_load_core",
 ]
 
 

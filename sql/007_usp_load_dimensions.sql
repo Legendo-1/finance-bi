@@ -21,7 +21,7 @@ BEGIN
     ---------------------------------------------------------------- companies
     -- Fiscal year end = end date of the latest annual period in the company's latest 10-K.
     -- Month is taken 15 days earlier so 52/53-week years that end in the first days of a month
-    -- (e.g. Dell: Feb 2) count as the previous month (Jan) -- same rule as the quarter mapping.
+    -- (e.g. Dell: Feb 2) count as the previous month (Jan) -- same rule as the fiscal labels in core.v_metric_quarter.
     WITH latest_10k AS (
         SELECT cik, accn,
                ROW_NUMBER() OVER (PARTITION BY cik ORDER BY filed DESC, accn DESC) AS rn
