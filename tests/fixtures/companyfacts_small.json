@@ -1,0 +1,44 @@
+{
+  "cik": 2488,
+  "entityName": "TEST CORP",
+  "facts": {
+    "dei": {
+      "EntityCommonStockSharesOutstanding": {
+        "label": "Entity Common Stock, Shares Outstanding",
+        "units": {
+          "shares": [
+            {"end": "2024-10-25", "val": 1620000000, "accn": "0000002488-24-000123", "fy": 2024, "fp": "Q3", "form": "10-Q", "filed": "2024-10-30"}
+          ]
+        }
+      }
+    },
+    "us-gaap": {
+      "Revenues": {
+        "label": "Revenues",
+        "units": {
+          "USD": [
+            {"start": "2023-07-02", "end": "2023-09-30", "val": 5800000000, "accn": "0000002488-23-000045", "fy": 2023, "fp": "Q3", "form": "10-Q", "filed": "2023-11-01", "frame": "CY2023Q3"},
+            {"start": "2023-07-02", "end": "2023-09-30", "val": 5800000000, "accn": "0000002488-24-000123", "fy": 2024, "fp": "Q3", "form": "10-Q", "filed": "2024-10-30"},
+            {"start": "2024-06-30", "end": "2024-09-28", "val": 6819000000, "accn": "0000002488-24-000123", "fy": 2024, "fp": "Q3", "form": "10-Q", "filed": "2024-10-30", "frame": "CY2024Q3"}
+          ]
+        }
+      },
+      "CashAndCashEquivalentsAtCarryingValue": {
+        "label": "Cash and Cash Equivalents",
+        "units": {
+          "USD": [
+            {"end": "2024-09-28", "val": 4544000000, "accn": "0000002488-24-000123", "fy": 2024, "fp": "Q3", "form": "10-Q", "filed": "2024-10-30", "frame": "CY2024Q3I"}
+          ]
+        }
+      },
+      "EarningsPerShareDiluted": {
+        "label": "Earnings Per Share, Diluted",
+        "units": {
+          "USD/shares": [
+            {"start": "2024-06-30", "end": "2024-09-28", "val": 0.1, "accn": "0000002488-24-000119", "fy": null, "fp": null, "form": "8-K", "filed": "2024-10-29"}
+          ]
+        }
+      }
+    }
+  }
+}

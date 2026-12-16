@@ -31,3 +31,10 @@ Short notes on what was built and why, phase by phase.
 - **Values parsed via `Decimal(str(x))`**, not straight from the JSON float, so 0.1 stays exactly 0.1.
 - **Run log**: every run gets a row in `etl.etl_run_log` (status, rows loaded, errors) and a log file `logs/etl_YYYYMMDD.log`. Facts carry the `run_id` that loaded them.
 - **Observed in the data**: ~590k facts for 20 companies, filings since 2009, no duplicates on the natural key. The same quarter appears in several filings (e.g. MSFT Jul–Sep 2024 revenue in the 10-Q for that quarter and again as a comparative a year later) — handled in the core layer by taking the latest filed value.
+
+## Tests for extract (P3)
+
+- **Pure functions, no network or database**: `flatten_facts`, `new_facts` and `filings_of` are tested against a small hand-written JSON fixture in the SEC format (`tests/fixtures/companyfacts_small.json`) covering duration and instant facts, a restated comparative, a non-us-gaap fact that must be ignored, a float value and missing `fy`/`fp`/`frame`.
+- **Throttle tested with a fake clock** (clock and sleep are injected), so spacing is asserted exactly and the tests run instantly.
+- **Retry tested with a fake HTTP session**: backoff 1-2-4 s on 429/5xx/connection errors, `Retry-After` honoured, gives up after N attempts, 404 not retried.
+- The database side of extract is verified by re-running it (second run loads 0 rows) rather than by unit tests.
