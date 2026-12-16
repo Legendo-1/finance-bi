@@ -41,10 +41,11 @@ Short notes on what was built and why, phase by phase.
 
 ## Company selection
 
-- **Technology only**: 11 large US tech companies in 4 segments (Semiconductors: NVDA, AMD, QCOM, INTC; Software: MSFT, ORCL; Internet & Media: GOOGL, META, NFLX; Hardware & Devices: AAPL, TSLA), listed in `data/companies.csv`. The "sector" dimension holds these segments, so cross-segment margin comparisons still work.
-- **Six different fiscal year ends** (Jan NVDA, May ORCL, Jun MSFT, Sep AAPL/QCOM, Dec others) — a deliberate test of the calendar-quarter mapping.
+- **Technology only**: 20 large US tech companies in 5 segments (Semiconductors: NVDA, AMD, QCOM, INTC, TXN; Memory & Storage: MU, SNDK, WDC, STX; Software: MSFT, ORCL; Internet & Media: GOOGL, META, NFLX, AMZN; Hardware & Devices: AAPL, TSLA, DELL, HPE, CSCO), listed in `data/companies.csv`. The "sector" dimension holds these segments, so cross-segment margin comparisons still work.
+- **Many different fiscal year ends** (Jan/Feb NVDA, DELL; May ORCL; Jun/Jul MSFT, CSCO, WDC, STX, SNDK; Aug/Sep MU, AAPL, QCOM; Oct HPE; Dec the rest), several on 52/53-week calendars — a deliberate test of the calendar-quarter mapping.
 - **Excluded on data grounds**:
   - *Foreign private issuers* such as TSMC (TSM) file an annual 20-F under IFRS in local currency, with no quarterly 10-Q and no us-gaap tags, so they cannot be compared quarter by quarter.
   - *Very recent listings* such as SpaceX (SPCX, listed 2026) have only one or two quarters of XBRL data.
   - *Commodities* such as gold have no financial statements; a price series would need another source and model.
+- **Known breaks in history**: SanDisk (SNDK) was spun off from Western Digital in February 2025 and has quarterly revenue only from late 2023 (carve-out comparatives). Western Digital's figures after the spin-off exclude the flash business; recent comparatives are restated, older quarters are not, so its revenue series has a structural break.
 - **Changing the list**: edit `data/companies.csv` and run `extract`; new companies are loaded in full, existing ones incrementally. Staging rows of removed companies are not deleted automatically — the core layer only uses companies in the list.

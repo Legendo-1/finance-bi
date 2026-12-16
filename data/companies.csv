@@ -3,10 +3,19 @@ NVDA,Semiconductors
 AMD,Semiconductors
 QCOM,Semiconductors
 INTC,Semiconductors
+TXN,Semiconductors
+MU,Memory & Storage
+SNDK,Memory & Storage
+WDC,Memory & Storage
+STX,Memory & Storage
 MSFT,Software
 ORCL,Software
 GOOGL,Internet & Media
 META,Internet & Media
 NFLX,Internet & Media
+AMZN,Internet & Media
 AAPL,Hardware & Devices
 TSLA,Hardware & Devices
+DELL,Hardware & Devices
+HPE,Hardware & Devices
+CSCO,Hardware & Devices
