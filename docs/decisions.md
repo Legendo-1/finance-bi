@@ -85,3 +85,12 @@ Short notes on what was built and why, phase by phase.
 - **Each trap found in the real data has a case**: cash flow reported only year-to-date (Q2 = H1 − Q1, Q3 = 9M − H1, Q4 = FY − 9M), a restated comparative (latest filed wins), a mis-tagged Q4 equal to the full year (Oracle), an 8-K fact (ignored), a tag switch (priority-2 tag used), derived gross profit, and calendar/fiscal labels for a non-December fiscal year.
 - **The test was shown to catch regressions**: with the earlier rule (a reported Q4 beats FY − 9M) the Oracle case fails (470 instead of 140).
 - Why SQL and not pytest: the logic lives in a SQL view, so it is tested where it runs, against the real schema, without mocking.
+
+## Revenue guidance (P7)
+
+- **Source**: quarterly revenue guidance from earnings releases (8-K exhibit 99.1) for NVIDIA, AMD, Qualcomm, Meta and Intel, 10 releases each (Jul 2024 – Nov 2026). Kept in `data/guidance.csv` — the only hand-maintained input — and documented in `docs/guidance.md`.
+- **Drafted semi-automatically, verified by hand**: releases fetched from SEC, outlook sentence parsed per company, every value compared with a manual reading, each row carries its source sentence and URL so a reviewer can check it in seconds. The parser was a one-off helper and is not part of the pipeline: press-release wording changes too often for a parser to be trusted unattended.
+- **GAAP range**, because actuals are GAAP (Qualcomm Q2 FY25 is the one case where GAAP and non-GAAP guidance differ).
+- **Keyed by the fiscal quarter the guidance is for**, as companies state it. The calendar quarter is computed from the fiscal year end month, so it also works for quarters not yet reported; the formula was checked to give the same calendar quarter as the midpoint rule for all 679 reported company-quarters.
+- **Stored in USD base units** like the actuals, with low, high and midpoint. If a quarter is entered twice, the most recently issued guidance wins; duplicates, unknown tickers and low > high are left to the DQ checks rather than rejected by the loader (the loader only validates types and reports the line number).
+- **Result**: 45 of 50 guided quarters have actuals (the other 5 are the current quarter), all with matching fiscal labels. No company missed its range; 24 beat the top of it — the guidance is conservative.

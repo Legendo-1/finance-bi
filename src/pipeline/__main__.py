@@ -7,6 +7,7 @@ import sys
 from .config import get_settings
 from .db import connect
 from .extract import run_extract
+from .guidance import run_load_guidance
 from .logsetup import setup_logging
 from .sqlrunner import run_scripts, script_files, test_files
 from .transform import run_transform
@@ -54,6 +55,12 @@ def cmd_extract(args: argparse.Namespace) -> int:
     return 0 if run_extract(args.ticker) else 1
 
 
+def cmd_load_guidance(_: argparse.Namespace) -> int:
+    """Replace stg.guidance with data/guidance.csv."""
+    setup_logging()
+    return 0 if run_load_guidance() else 1
+
+
 def cmd_transform(_: argparse.Namespace) -> int:
     """Rebuild the core layer from staging (stored procedures)."""
     setup_logging()
@@ -68,6 +75,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("extract", help="load new SEC filings into staging (incremental)")
     p.add_argument("--ticker", action="append", help="only this ticker (repeatable); default: data/companies.csv")
     p.set_defaults(func=cmd_extract)
+    sub.add_parser("load-guidance", help="load data/guidance.csv into staging").set_defaults(func=cmd_load_guidance)
     sub.add_parser("test-sql", help="run SQL tests in sql/tests/ (rolled back)").set_defaults(func=cmd_test_sql)
     sub.add_parser("transform", help="rebuild core dimensions and facts from staging").set_defaults(func=cmd_transform)
 

@@ -1,4 +1,4 @@
--- 009: load the wide fact table, and the procedure that rebuilds the whole core layer.
+-- 009: load the wide fact table (called by core.usp_load_core, see 011).
 USE FinanceDW;
 GO
 
@@ -48,21 +48,5 @@ BEGIN
     DECLARE @msg nvarchar(200) = CONCAT('usp_load_fact_financials: ',
         (SELECT COUNT(*) FROM core.fact_financials), ' company-quarters');
     PRINT @msg;
-END;
-GO
-
--- Rebuild the core layer in ONE transaction: reports never see a half-loaded state, and facts are
--- removed before dimensions so a company dropped from companies.csv can be deleted (foreign keys).
-CREATE OR ALTER PROCEDURE core.usp_load_core
-AS
-BEGIN
-    SET NOCOUNT ON;
-    SET XACT_ABORT ON;
-
-    BEGIN TRANSACTION;
-    DELETE FROM core.fact_financials;
-    EXEC core.usp_load_dimensions;
-    EXEC core.usp_load_fact_financials;
-    COMMIT;
 END;
 GO

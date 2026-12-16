@@ -16,6 +16,7 @@ Copy-Item .env.example .env   # then set SEC_USER_AGENT to "<app name> <your ema
 python -m pipeline check
 python -m pipeline init-db   # create FinanceDW, schemas and tables (safe to re-run)
 python -m pipeline extract   # load new SEC filings into staging (incremental)
+python -m pipeline load-guidance  # load data/guidance.csv (see docs/guidance.md)
 python -m pipeline transform # rebuild the core layer (dimensions, facts) from staging
 pytest                       # unit tests (no network or database needed)
 python -m pipeline test-sql   # SQL tests of the quarterly logic (rolled back, DB unchanged)

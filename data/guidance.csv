@@ -1,0 +1,51 @@
+ticker,fiscal_year,fiscal_quarter,revenue_low_musd,revenue_high_musd,issued_date,source_url,source_text
+AMD,2024,3,6400,7000,2024-07-30,https://www.sec.gov/Archives/edgar/data/2488/000000248824000121/q22024991.htm,"For the third quarter of 2024, AMD expects revenue to be approximately $6.7 billion, plus or minus $300 million"
+AMD,2024,4,7200,7800,2024-10-29,https://www.sec.gov/Archives/edgar/data/2488/000000248824000161/q32024991.htm,"For the fourth quarter of 2024, AMD expects revenue to be approximately $7.5 billion, plus or minus $300 million"
+AMD,2025,1,6800,7400,2025-02-04,https://www.sec.gov/Archives/edgar/data/2488/000000248825000009/q42024991.htm,"For the first quarter of 2025, AMD expects revenue to be approximately $7.1 billion, plus or minus $300 million"
+AMD,2025,2,7100,7700,2025-05-06,https://www.sec.gov/Archives/edgar/data/2488/000000248825000045/q12025991.htm,"For the second quarter of 2025, AMD expects revenue to be approximately $7.4 billion, plus or minus $300 million"
+AMD,2025,3,8400,9000,2025-08-05,https://www.sec.gov/Archives/edgar/data/2488/000000248825000106/q22025991.htm,"For the third quarter of 2025, AMD expects revenue to be approximately $8.7 billion, plus or minus $300 million"
+AMD,2025,4,9300,9900,2025-11-04,https://www.sec.gov/Archives/edgar/data/2488/000000248825000163/q32025991.htm,"For the fourth quarter of 2025, AMD expects revenue to be approximately $9.6 billion, plus or minus $300 million"
+AMD,2026,1,9500,10100,2026-02-03,https://www.sec.gov/Archives/edgar/data/2488/000000248826000014/q42025991.htm,"For the first quarter of 2026, AMD expects revenue to be approximately $9.8 billion, plus or minus $300 million"
+AMD,2026,2,10900,11500,2026-05-05,https://www.sec.gov/Archives/edgar/data/2488/000000248826000072/q12026991.htm,"For the second quarter of 2026, AMD expects revenue to be approximately $11.2 billion, plus or minus $300 million"
+AMD,2026,3,12700,13300,2026-08-04,https://www.sec.gov/Archives/edgar/data/2488/000000248826000121/q22026991.htm,"For the third quarter of 2026, AMD expects revenue to be approximately $13 billion, plus or minus $300 million"
+AMD,2026,4,16490,17510,2026-11-03,https://www.sec.gov/Archives/edgar/data/2488/000000248826000188/q32026991.htm,"For the fourth quarter of 2026, AMD expects revenue to be approximately $17 billion, plus or minus 3%"
+INTC,2024,3,12500,13500,2024-08-01,https://www.sec.gov/Archives/edgar/data/50863/000005086324000122/q224_earningsrelease.htm,Intel's guidance for the third quarter of 2024: Revenue $12.5-13.5 billion
+INTC,2024,4,13300,14300,2024-10-31,https://www.sec.gov/Archives/edgar/data/50863/000005086324000147/q324_earningsrelease.htm,Intel's guidance for the fourth quarter of 2024: Revenue $13.3-14.3 billion
+INTC,2025,1,11700,12700,2025-01-30,https://www.sec.gov/Archives/edgar/data/50863/000005086325000004/q424_earningsrelease.htm,Intel's guidance for the first quarter of 2025: Revenue $11.7-12.7 billion
+INTC,2025,2,11200,12400,2025-04-24,https://www.sec.gov/Archives/edgar/data/50863/000005086325000070/q125_earningsrelease.htm,Intel's guidance for the second quarter of 2025: Revenue $11.2-12.4 billion
+INTC,2025,3,12600,13600,2025-07-24,https://www.sec.gov/Archives/edgar/data/50863/000005086325000107/q225_earningsrelease.htm,Intel's guidance for the third quarter of 2025: Revenue $12.6-13.6 billion
+INTC,2025,4,12800,13800,2025-10-23,https://www.sec.gov/Archives/edgar/data/50863/000005086325000169/q325earningsrelease.htm,Intel's guidance for the fourth quarter of 2025: Revenue $12.8-13.8 billion
+INTC,2026,1,11700,12700,2026-01-22,https://www.sec.gov/Archives/edgar/data/50863/000005086326000009/q425earningsrelease.htm,Intel's guidance for the first quarter of 2026: Revenue $11.7-12.7 billion
+INTC,2026,2,13800,14800,2026-04-23,https://www.sec.gov/Archives/edgar/data/50863/000005086326000077/q126earningsrelease.htm,Intel's guidance for the second quarter of 2026: Revenue $13.8-14.8 billion
+INTC,2026,3,15800,16800,2026-07-23,https://www.sec.gov/Archives/edgar/data/50863/000005086326000155/q226earningsrelease.htm,Intel's guidance for the third quarter of 2026: Revenue $15.8-16.8 billion
+INTC,2026,4,15000,16000,2026-10-29,https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm,Intel's guidance for the fourth quarter of 2026: Revenue ($B) $15.0 - $16.0
+META,2024,3,38500,41000,2024-07-31,https://www.sec.gov/Archives/edgar/data/1326801/000132680124000065/meta-06302024xexhibit991.htm,We expect third quarter 2024 total revenue to be in the range of $38.5-41 billion
+META,2024,4,45000,48000,2024-10-30,https://www.sec.gov/Archives/edgar/data/1326801/000132680124000077/meta-09302024xexhibit991.htm,We expect fourth quarter 2024 total revenue to be in the range of $45-48 billion
+META,2025,1,39500,41800,2025-01-29,https://www.sec.gov/Archives/edgar/data/1326801/000132680125000014/meta-12312024xexhibit991.htm,We expect first quarter 2025 total revenue to be in the range of $39.5-41.8 billion
+META,2025,2,42500,45500,2025-04-30,https://www.sec.gov/Archives/edgar/data/1326801/000132680125000050/meta-03312025xexhibit991.htm,We expect second quarter 2025 total revenue to be in the range of $42.5-45.5 billion
+META,2025,3,47500,50500,2025-07-30,https://www.sec.gov/Archives/edgar/data/1326801/000162828025036719/meta-06302025xexhibit991.htm,We expect third quarter 2025 total revenue to be in the range of $47.5-50.5 billion
+META,2025,4,56000,59000,2025-10-29,https://www.sec.gov/Archives/edgar/data/1326801/000162828025047114/meta-09302025xexhibit991.htm,We expect fourth quarter 2025 total revenue to be in the range of $56-59 billion
+META,2026,1,53500,56500,2026-01-28,https://www.sec.gov/Archives/edgar/data/1326801/000162828026003832/meta-12312025xexhibit991.htm,We expect first quarter 2026 total revenue to be in the range of $53.5-56.5 billion
+META,2026,2,58000,61000,2026-04-29,https://www.sec.gov/Archives/edgar/data/1326801/000162828026028364/meta-03312026xexhibit991.htm,We expect second quarter 2026 total revenue to be in the range of $58-61 billion
+META,2026,3,61000,64000,2026-07-29,https://www.sec.gov/Archives/edgar/data/1326801/000162828026050596/meta-06302026xexhibit991.htm,We expect third quarter 2026 total revenue to be in the range of $61-64 billion
+META,2026,4,73000,76000,2026-10-21,https://www.sec.gov/Archives/edgar/data/1326801/000162828026066700/meta-09302026xexhibit991.htm,We expect fourth quarter 2026 total revenue to be in the range of $73-76 billion
+NVDA,2025,3,31850,33150,2024-08-28,https://www.sec.gov/Archives/edgar/data/1045810/000104581024000262/q2fy25pr.htm,"Revenue is expected to be $32.5 billion, plus or minus 2%"
+NVDA,2025,4,36750,38250,2024-11-20,https://www.sec.gov/Archives/edgar/data/1045810/000104581024000315/q3fy25pr.htm,"Revenue is expected to be $37.5 billion, plus or minus 2%"
+NVDA,2026,1,42140,43860,2025-02-26,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000021/q4fy25pr.htm,"Revenue is expected to be $43.0 billion, plus or minus 2%"
+NVDA,2026,2,44100,45900,2025-05-28,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000115/q1fy26pr.htm,"Revenue is expected to be $45.0 billion, plus or minus 2%"
+NVDA,2026,3,52920,55080,2025-08-27,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000207/q2fy26pr.htm,"Revenue is expected to be $54.0 billion, plus or minus 2%"
+NVDA,2026,4,63700,66300,2025-11-19,https://www.sec.gov/Archives/edgar/data/1045810/000104581025000228/q3fy26pr.htm,"Revenue is expected to be $65.0 billion, plus or minus 2%"
+NVDA,2027,1,76440,79560,2026-02-25,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000019/q4fy26pr.htm,"Revenue is expected to be $78.0 billion, plus or minus 2%"
+NVDA,2027,2,89180,92820,2026-05-20,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000051/q1fy27pr.htm,"Revenue is expected to be $91.0 billion, plus or minus 2%"
+NVDA,2027,3,105840,110160,2026-08-26,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000073/q2fy27pr.htm,"Revenue is expected to be $108.0 billion, plus or minus 2%"
+NVDA,2027,4,126100,133900,2026-11-17,https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27pr.htm,"Revenue is expected to be $130.0 billion, plus or minus 3%"
+QCOM,2024,4,9500,10300,2024-07-31,https://www.sec.gov/Archives/edgar/data/804328/000080432824000055/qcom062324erex991.htm,Q4 FY24 Estimates: Revenues $9.5B - $10.3B
+QCOM,2025,1,10500,11300,2024-11-06,https://www.sec.gov/Archives/edgar/data/804328/000080432824000074/qcom092924erex991.htm,Q1 FY25 Estimates: Revenues $10.5B - $11.3B
+QCOM,2025,2,10300,11200,2025-02-05,https://www.sec.gov/Archives/edgar/data/804328/000080432825000010/qcom122924erex991.htm,Q2 FY25 Estimates: GAAP Revenues $10.3B - $11.2B
+QCOM,2025,3,9900,10700,2025-04-30,https://www.sec.gov/Archives/edgar/data/804328/000080432825000029/qcom033025erex991.htm,Q3 FY25 Estimates: Revenues $9.9B - $10.7B
+QCOM,2025,4,10300,11100,2025-07-30,https://www.sec.gov/Archives/edgar/data/804328/000080432825000044/qcom062925erex991.htm,Q4 FY25 Estimates: Revenues $10.3B - $11.1B
+QCOM,2026,1,11800,12600,2025-11-05,https://www.sec.gov/Archives/edgar/data/804328/000080432825000084/qcom092825erex991.htm,Q1 FY26 Estimates: Revenues $11.8B - $12.6B
+QCOM,2026,2,10200,11000,2026-02-04,https://www.sec.gov/Archives/edgar/data/804328/000080432826000016/qcom122825erex991.htm,Q2 FY26 Estimates: Revenues $10.2B - $11.0B
+QCOM,2026,3,9200,10000,2026-04-29,https://www.sec.gov/Archives/edgar/data/804328/000080432826000060/qcom032926erex991.htm,Q3 FY26 Estimates: Revenues $9.2B - $10.0B
+QCOM,2026,4,9700,10500,2026-07-29,https://www.sec.gov/Archives/edgar/data/804328/000080432826000085/qcom062826erex991.htm,Q4 FY26 Estimates: Revenues $9.7B - $10.5B
+QCOM,2027,1,10400,11200,2026-11-04,https://www.sec.gov/Archives/edgar/data/804328/000080432826000127/qcom092726erex991.htm,Q1 FY27 Estimates: Revenues $10.4B - $11.2B
