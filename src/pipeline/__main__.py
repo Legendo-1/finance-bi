@@ -1,0 +1,33 @@
+"""Command-line entry point: python -m pipeline <command>."""
+from __future__ import annotations
+
+import argparse
+import sys
+
+from .config import get_settings
+from .db import connect
+
+
+def cmd_check(_: argparse.Namespace) -> int:
+    """Verify configuration and that SQL Server is reachable."""
+    settings = get_settings()
+    with connect(database="master") as conn:
+        version = conn.execute("SELECT CAST(SERVERPROPERTY('ProductVersion') AS nvarchar(50))").fetchval()
+    print(f"SQL Server {settings.sql_server}: OK (version {version})")
+
+    ua_ok = "@" in settings.sec_user_agent
+    print(f"SEC_USER_AGENT: {'OK' if ua_ok else 'MISSING contact email - set it in .env'}")
+    return 0 if ua_ok else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="pipeline", description="finance-bi data pipeline")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("check", help="verify configuration and database connectivity").set_defaults(func=cmd_check)
+
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

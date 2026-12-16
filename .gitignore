@@ -1,0 +1,18 @@
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Runtime output and downloaded data (never committed)
+logs/
+data/raw/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db

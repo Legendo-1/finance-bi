@@ -1,0 +1,27 @@
+# finance-bi
+
+Financial data for ~20 US-listed companies (5 sectors, 5 years of quarterly data), extracted from SEC EDGAR, modelled in a SQL Server data warehouse, and reported in Power BI.
+
+> Work in progress — full documentation (data flow, design decisions, how to run, limitations) will be added as the project is built.
+
+## Quick start
+
+Requirements: Windows, Python 3.11+, SQL Server Express (`.\SQLEXPRESS`), ODBC Driver 18 for SQL Server.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env   # then set SEC_USER_AGENT to "<app name> <your email>"
+python -m pipeline check
+```
+
+## Repository layout
+
+| Folder | Contents |
+|---|---|
+| `src/pipeline/` | Python extract/orchestration code |
+| `sql/` | Numbered, re-runnable SQL scripts (schemas, tables, procedures) |
+| `tests/` | pytest tests |
+| `data/` | Templates and reference files only — no downloaded data |
+| `docs/` | Design decisions and Power BI specification |
