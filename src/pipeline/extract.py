@@ -16,7 +16,7 @@ from typing import Any, Iterable
 import pyodbc
 
 from .config import PROJECT_ROOT, get_settings
-from .db import connect
+from .db import connect, end_run, start_run
 from .sec import SecClient
 
 log = logging.getLogger(__name__)
@@ -43,9 +43,12 @@ class Fact:
     frame: str | None
 
 
-def read_tickers(path: Path = COMPANIES_CSV) -> list[str]:
+def read_companies(path: Path = COMPANIES_CSV) -> dict[str, dict[str, str]]:
+    """{ticker: {"company_name": ..., "sector": ...}} from data/companies.csv."""
     with path.open(newline="", encoding="utf-8") as f:
-        return [row["ticker"].strip().upper() for row in csv.DictReader(f) if row["ticker"].strip()]
+        return {row["ticker"].strip().upper(): {"company_name": row["company_name"].strip(),
+                                                "sector": row["sector"].strip()}
+                for row in csv.DictReader(f) if row["ticker"].strip()}
 
 
 def flatten_facts(cik: int, companyfacts: dict[str, Any], taxonomy: str = TAXONOMY) -> list[Fact]:
@@ -89,26 +92,13 @@ def filings_of(facts: Iterable[Fact]) -> dict[str, tuple[str, date, int]]:
 
 # ---------------------------------------------------------------- database
 
-def start_run(conn: pyodbc.Connection, run_type: str) -> int:
-    run_id = conn.execute(
-        "INSERT INTO etl.etl_run_log (run_type) OUTPUT INSERTED.run_id VALUES (?)", run_type).fetchval()
-    conn.commit()
-    return int(run_id)
-
-
-def end_run(conn: pyodbc.Connection, run_id: int, status: str, rows_loaded: int, message: str) -> None:
-    conn.execute(
-        "UPDATE etl.etl_run_log SET ended_at = SYSUTCDATETIME(), status = ?, rows_loaded = ?, message = ? "
-        "WHERE run_id = ?", status, rows_loaded, message[:4000], run_id)
-    conn.commit()
-
-
-def save_company_tickers(conn: pyodbc.Connection, companies: dict[str, dict[str, Any]]) -> None:
-    """Replace stg.company_ticker with the selected companies."""
+def save_companies(conn: pyodbc.Connection, companies: dict[str, dict[str, Any]]) -> None:
+    """Replace stg.company with the selected companies (companies.csv + CIK and name from the SEC)."""
     cur = conn.cursor()
-    cur.execute("DELETE FROM stg.company_ticker")
-    cur.executemany("INSERT INTO stg.company_ticker (ticker, cik, title) VALUES (?, ?, ?)",
-                    [(t, c["cik"], c["title"]) for t, c in companies.items()])
+    cur.execute("DELETE FROM stg.company")
+    cur.executemany(
+        "INSERT INTO stg.company (ticker, cik, company_name, sec_name, sector) VALUES (?, ?, ?, ?, ?)",
+        [(t, c["cik"], c["company_name"], c["title"], c["sector"]) for t, c in companies.items()])
     conn.commit()
 
 
@@ -146,7 +136,8 @@ def run_extract(only_tickers: list[str] | None = None) -> bool:
     """
     settings = get_settings()
     client = SecClient(settings.sec_user_agent)
-    tickers = [t.upper() for t in only_tickers] if only_tickers else read_tickers()
+    selected = read_companies()
+    tickers = [t.upper() for t in only_tickers] if only_tickers else list(selected)
 
     with connect() as conn:
         run_id = start_run(conn, "extract")
@@ -157,9 +148,9 @@ def run_extract(only_tickers: list[str] | None = None) -> bool:
             missing = [t for t in tickers if t not in sec_tickers]
             if missing:
                 raise ValueError(f"tickers not found in SEC company_tickers.json: {', '.join(missing)}")
-            companies = {t: sec_tickers[t] for t in tickers}
-            if not only_tickers:
-                save_company_tickers(conn, companies)
+            companies = {t: {**sec_tickers[t], **selected.get(t, {})} for t in tickers}
+            if not only_tickers:  # a partial run must not shrink the company list
+                save_companies(conn, companies)
 
             for ticker, company in companies.items():
                 cik = company["cik"]

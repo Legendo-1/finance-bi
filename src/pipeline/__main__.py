@@ -9,6 +9,7 @@ from .db import connect
 from .extract import run_extract
 from .logsetup import setup_logging
 from .sqlrunner import run_scripts, script_files
+from .transform import run_transform
 
 
 def cmd_check(_: argparse.Namespace) -> int:
@@ -41,6 +42,12 @@ def cmd_extract(args: argparse.Namespace) -> int:
     return 0 if run_extract(args.ticker) else 1
 
 
+def cmd_transform(_: argparse.Namespace) -> int:
+    """Rebuild the core layer from staging (stored procedures)."""
+    setup_logging()
+    return 0 if run_transform() else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="pipeline", description="finance-bi data pipeline")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -49,6 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("extract", help="load new SEC filings into staging (incremental)")
     p.add_argument("--ticker", action="append", help="only this ticker (repeatable); default: data/companies.csv")
     p.set_defaults(func=cmd_extract)
+    sub.add_parser("transform", help="rebuild core dimensions and facts from staging").set_defaults(func=cmd_transform)
 
     args = parser.parse_args(argv)
     return args.func(args)

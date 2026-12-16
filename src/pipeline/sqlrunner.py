@@ -25,7 +25,7 @@ def script_files(sql_dir: Path = SQL_DIR) -> list[Path]:
     return sorted(p for p in sql_dir.glob("*.sql") if re.match(r"^\d{3}_", p.name))
 
 
-def _run_batch(cursor: pyodbc.Cursor, batch: str) -> None:
+def run_batch(cursor: pyodbc.Cursor, batch: str) -> None:
     cursor.execute(batch)
     while True:  # drain all result sets so errors in later statements surface, and show PRINT output
         for _, text in cursor.messages:
@@ -49,6 +49,6 @@ def run_scripts(files: list[Path]) -> None:
             batches = split_batches(path.read_text(encoding="utf-8-sig"))
             for i, batch in enumerate(batches, start=1):
                 try:
-                    _run_batch(cursor, batch)
+                    run_batch(cursor, batch)
                 except pyodbc.Error as exc:
                     raise RuntimeError(f"{path.name}, batch {i} of {len(batches)} failed: {exc}") from exc

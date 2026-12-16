@@ -16,6 +16,7 @@ Copy-Item .env.example .env   # then set SEC_USER_AGENT to "<app name> <your ema
 python -m pipeline check
 python -m pipeline init-db   # create FinanceDW, schemas and tables (safe to re-run)
 python -m pipeline extract   # load new SEC filings into staging (incremental)
+python -m pipeline transform # rebuild the core layer (dimensions, facts) from staging
 pytest                       # unit tests (no network or database needed)
 ```
 
@@ -26,5 +27,5 @@ pytest                       # unit tests (no network or database needed)
 | `src/pipeline/` | Python extract/orchestration code |
 | `sql/` | Numbered, re-runnable SQL scripts (schemas, tables, procedures) |
 | `tests/` | pytest tests |
-| `data/` | `companies.csv` (selected tickers and sectors) and templates — no downloaded data |
+| `data/` | `companies.csv` (selected tickers, display names, segments) and templates — no downloaded data |
 | `docs/` | Design decisions and Power BI specification |

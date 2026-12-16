@@ -49,3 +49,18 @@ Short notes on what was built and why, phase by phase.
   - *Commodities* such as gold have no financial statements; a price series would need another source and model.
 - **Known breaks in history**: SanDisk (SNDK) was spun off from Western Digital in February 2025 and has quarterly revenue only from late 2023 (carve-out comparatives). Western Digital's figures after the spin-off exclude the flash business; recent comparatives are restated, older quarters are not, so its revenue series has a structural break.
 - **Changing the list**: edit `data/companies.csv` and run `extract`; new companies are loaded in full, existing ones incrementally. Staging rows of removed companies are not deleted automatically — the core layer only uses companies in the list.
+
+## Tag mapping and dimensions (P4)
+
+- **`core.tag_mapping (metric, tag, priority)`**: for each company and period, the mapped tag with the lowest priority number that has a value wins. Companies switch tags over time (NVDA moved from `RevenueFromContractWithCustomerExcludingAssessedTax` to `Revenues` in 2023, Alphabet in 2025); priorities keep the series continuous. The mapping is seeded by `sql/006_tag_mapping.sql`, which is its single source of truth (replaced on every `init-db`).
+- **Tag choices were checked against the data**, not assumed:
+  - Where two mapped revenue/cost tags cover the same period from 2018 on, their values are identical (except Tesla 2018 rounding, < 0.01%).
+  - Pre-2018 values under the old `SalesRevenueNet` tag (ASC 605) differ from restated ASC 606 values; the newer tags have priority. Oracle's periods up to Feb 2018 also differ by ~1% between tags — known limitation for 2018 Q1.
+  - AMD's `CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization` is left out: it excludes amortisation of acquired intangibles, so it is not the GAAP cost of sales.
+  - Operating cash flow uses the total, not the continuing-operations variant (AMD reports both after a divestment).
+  - Gross profit stays NULL for Oracle (no cost of revenue reported) and HPE after 2020 (cost of sales only in company-specific extension tags, which the companyfacts API does not include).
+- **Business key for companies is the CIK**, not the ticker (tickers change: FB → META). Surrogate keys (`company_key`, `sector_key`) are kept stable: the load updates existing rows, inserts new ones and deletes companies removed from `companies.csv`.
+- **Fiscal year end month** is derived from the latest 10-K (end date of its latest ~1-year period), taking the month of `end − 15 days` so 52/53-week years ending in the first days of a month count as the previous month (Dell's year ends around 1 Feb → January).
+- **`dim_date` at calendar-quarter grain** (2018–2027) with `quarter_seq = year × 4 + quarter − 1`: consecutive integers, so "same quarter last year" is `quarter_seq − 4` and trailing twelve months is `quarter_seq − 3 … quarter_seq`, without needing a day-level date table in Power BI.
+- **Display names** come from `data/companies.csv` (the SEC names are often upper case, e.g. "MICROSOFT CORP"); the SEC name is kept as `sec_name`.
+- **`python -m pipeline transform`** runs the core stored procedures in dependency order and logs the run in `etl.etl_run_log`. Each procedure uses one transaction with `XACT_ABORT ON`, so a failure leaves the previous state intact.

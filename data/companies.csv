@@ -1,21 +1,21 @@
-ticker,sector
-NVDA,Semiconductors
-AMD,Semiconductors
-QCOM,Semiconductors
-INTC,Semiconductors
-TXN,Semiconductors
-MU,Memory & Storage
-SNDK,Memory & Storage
-WDC,Memory & Storage
-STX,Memory & Storage
-MSFT,Software
-ORCL,Software
-GOOGL,Internet & Media
-META,Internet & Media
-NFLX,Internet & Media
-AMZN,Internet & Media
-AAPL,Hardware & Devices
-TSLA,Hardware & Devices
-DELL,Hardware & Devices
-HPE,Hardware & Devices
-CSCO,Hardware & Devices
+ticker,company_name,sector
+NVDA,NVIDIA,Semiconductors
+AMD,AMD,Semiconductors
+QCOM,Qualcomm,Semiconductors
+INTC,Intel,Semiconductors
+TXN,Texas Instruments,Semiconductors
+MU,Micron,Memory & Storage
+SNDK,SanDisk,Memory & Storage
+WDC,Western Digital,Memory & Storage
+STX,Seagate,Memory & Storage
+MSFT,Microsoft,Software
+ORCL,Oracle,Software
+GOOGL,Alphabet,Internet & Media
+META,Meta Platforms,Internet & Media
+NFLX,Netflix,Internet & Media
+AMZN,Amazon,Internet & Media
+AAPL,Apple,Hardware & Devices
+TSLA,Tesla,Hardware & Devices
+DELL,Dell Technologies,Hardware & Devices
+HPE,Hewlett Packard Enterprise,Hardware & Devices
+CSCO,Cisco,Hardware & Devices

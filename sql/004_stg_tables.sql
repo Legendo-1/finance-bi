@@ -2,14 +2,17 @@
 USE FinanceDW;
 GO
 
--- Ticker -> CIK for the selected companies (from SEC company_tickers.json).
-IF OBJECT_ID(N'stg.company_ticker', N'U') IS NULL
-CREATE TABLE stg.company_ticker (
-    ticker     varchar(10)   NOT NULL,
-    cik        int           NOT NULL,                    -- stored as int; zero-padded to 10 digits only in URLs
-    title      nvarchar(200) NOT NULL,                    -- company name as registered with the SEC
-    loaded_at  datetime2(0)  NOT NULL CONSTRAINT df_company_ticker_loaded_at DEFAULT SYSUTCDATETIME(),
-    CONSTRAINT pk_company_ticker PRIMARY KEY (ticker)
+-- The selected companies: data/companies.csv (ticker, display name, sector) joined with
+-- ticker -> CIK from SEC company_tickers.json. Replaced in full by every full extract.
+IF OBJECT_ID(N'stg.company', N'U') IS NULL
+CREATE TABLE stg.company (
+    ticker        varchar(10)   NOT NULL,
+    cik           int           NOT NULL,                 -- stored as int; zero-padded to 10 digits only in URLs
+    company_name  nvarchar(100) NOT NULL,                 -- display name from companies.csv
+    sec_name      nvarchar(200) NOT NULL,                 -- name as registered with the SEC
+    sector        nvarchar(50)  NOT NULL,                 -- segment from companies.csv
+    loaded_at     datetime2(0)  NOT NULL CONSTRAINT df_company_loaded_at DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT pk_company PRIMARY KEY (ticker)
 );
 GO
 
