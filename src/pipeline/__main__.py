@@ -6,6 +6,7 @@ import sys
 
 from .config import get_settings
 from .db import connect
+from .sqlrunner import run_scripts, script_files
 
 
 def cmd_check(_: argparse.Namespace) -> int:
@@ -20,10 +21,23 @@ def cmd_check(_: argparse.Namespace) -> int:
     return 0 if ua_ok else 1
 
 
+def cmd_init_db(_: argparse.Namespace) -> int:
+    """Create/upgrade the database by running sql/NNN_*.sql in order (safe to re-run)."""
+    files = script_files()
+    try:
+        run_scripts(files)
+    except RuntimeError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    print(f"init-db: {len(files)} scripts OK")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="pipeline", description="finance-bi data pipeline")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("check", help="verify configuration and database connectivity").set_defaults(func=cmd_check)
+    sub.add_parser("init-db", help="create/upgrade the database from sql/NNN_*.sql").set_defaults(func=cmd_init_db)
 
     args = parser.parse_args(argv)
     return args.func(args)

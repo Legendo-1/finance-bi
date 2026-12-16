@@ -14,6 +14,7 @@ python -m venv .venv
 pip install -r requirements.txt
 Copy-Item .env.example .env   # then set SEC_USER_AGENT to "<app name> <your email>"
 python -m pipeline check
+python -m pipeline init-db   # create FinanceDW, schemas and tables (safe to re-run)
 ```
 
 ## Repository layout
