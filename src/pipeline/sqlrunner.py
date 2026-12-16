@@ -25,13 +25,19 @@ def script_files(sql_dir: Path = SQL_DIR) -> list[Path]:
     return sorted(p for p in sql_dir.glob("*.sql") if re.match(r"^\d{3}_", p.name))
 
 
+def test_files(sql_dir: Path = SQL_DIR) -> list[Path]:
+    """SQL test scripts in sql/tests/ (test_*.sql). Each runs in a transaction it rolls back."""
+    return sorted((sql_dir / "tests").glob("test_*.sql"))
+
+
 def run_batch(cursor: pyodbc.Cursor, batch: str) -> None:
     cursor.execute(batch)
     while True:  # drain all result sets so errors in later statements surface, and show PRINT output
         for _, text in cursor.messages:
             text = re.sub(r"^(\[[^]]*\])+", "", str(text))  # strip "[Microsoft][ODBC Driver 18 ...]" prefix
             if not text.startswith("Changed database context"):  # noise from USE
-                print(f"    {text}")
+                for line in text.splitlines():
+                    print(f"    {line}")
         if not cursor.nextset():
             break
 

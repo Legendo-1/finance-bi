@@ -78,3 +78,10 @@ Short notes on what was built and why, phase by phase.
 - **One transaction for the whole core rebuild** (`core.usp_load_core`): delete facts → load dimensions → load facts. Reports never see a half-loaded state, and companies removed from `companies.csv` can be deleted despite the foreign keys.
 - **Verified**: Apple Q4 FY2024 revenue 94,930 / operating cash flow 26,811 / net income 14,736 MUSD (all full year − nine months); Microsoft Q1–Q2 FY2025 revenue 65,585 / 69,632 and operating cash flow 34,180 / 22,291; NVIDIA Q3 FY2025 revenue 35,082. 679 company-quarters, no duplicates, no gaps, identical result on re-run.
 - **Known limitation — mixed restatements**: "latest filed per period" can combine restated and original figures. Dell FY2021 (VMware spin-off): Q1–Q2 still include VMware, Q3–Q4 and the full year do not, so the quarters sum to 5.6 bn less than the year. Rounding differences of ±1 MUSD between quarters and years also occur. The data quality checks report both.
+
+## SQL test for the quarterly logic (P6)
+
+- **`sql/tests/test_ytd_to_quarter.sql`** inserts synthetic facts for a fake company (fiscal year ending in September) inside a transaction, checks `core.v_metric_quarter` and `core.fact_financials`, then rolls back — the database is unchanged. Run with `python -m pipeline test-sql`; it prints PASS/FAIL per check and fails (non-zero exit) if any check fails.
+- **Each trap found in the real data has a case**: cash flow reported only year-to-date (Q2 = H1 − Q1, Q3 = 9M − H1, Q4 = FY − 9M), a restated comparative (latest filed wins), a mis-tagged Q4 equal to the full year (Oracle), an 8-K fact (ignored), a tag switch (priority-2 tag used), derived gross profit, and calendar/fiscal labels for a non-December fiscal year.
+- **The test was shown to catch regressions**: with the earlier rule (a reported Q4 beats FY − 9M) the Oracle case fails (470 instead of 140).
+- Why SQL and not pytest: the logic lives in a SQL view, so it is tested where it runs, against the real schema, without mocking.

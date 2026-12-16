@@ -8,7 +8,7 @@ from .config import get_settings
 from .db import connect
 from .extract import run_extract
 from .logsetup import setup_logging
-from .sqlrunner import run_scripts, script_files
+from .sqlrunner import run_scripts, script_files, test_files
 from .transform import run_transform
 
 
@@ -36,6 +36,18 @@ def cmd_init_db(_: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_test_sql(_: argparse.Namespace) -> int:
+    """Run the SQL test scripts in sql/tests/ (they roll back; the database is unchanged)."""
+    files = test_files()
+    try:
+        run_scripts(files)
+    except RuntimeError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    print(f"test-sql: {len(files)} test scripts passed")
+    return 0
+
+
 def cmd_extract(args: argparse.Namespace) -> int:
     """Load new SEC filings into stg.companyfacts."""
     setup_logging()
@@ -56,6 +68,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("extract", help="load new SEC filings into staging (incremental)")
     p.add_argument("--ticker", action="append", help="only this ticker (repeatable); default: data/companies.csv")
     p.set_defaults(func=cmd_extract)
+    sub.add_parser("test-sql", help="run SQL tests in sql/tests/ (rolled back)").set_defaults(func=cmd_test_sql)
     sub.add_parser("transform", help="rebuild core dimensions and facts from staging").set_defaults(func=cmd_transform)
 
     args = parser.parse_args(argv)
