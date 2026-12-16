@@ -30,7 +30,7 @@ Short notes on what was built and why, phase by phase.
 - **Bulk insert** with pyodbc `fast_executemany`: ~30k rows per company in about a second.
 - **Values parsed via `Decimal(str(x))`**, not straight from the JSON float, so 0.1 stays exactly 0.1.
 - **Run log**: every run gets a row in `etl.etl_run_log` (status, rows loaded, errors) and a log file `logs/etl_YYYYMMDD.log`. Facts carry the `run_id` that loaded them.
-- **Observed in the data**: ~590k facts for 20 companies, filings since 2009, no duplicates on the natural key. The same quarter appears in several filings (e.g. MSFT Jul–Sep 2024 revenue in the 10-Q for that quarter and again as a comparative a year later) — handled in the core layer by taking the latest filed value.
+- **Observed in the data**: 18–33k facts per company, filings since 2009, no duplicates on the natural key. The same quarter appears in several filings (e.g. MSFT Jul–Sep 2024 revenue in the 10-Q for that quarter and again as a comparative a year later) — handled in the core layer by taking the latest filed value.
 
 ## Tests for extract (P3)
 
@@ -38,3 +38,13 @@ Short notes on what was built and why, phase by phase.
 - **Throttle tested with a fake clock** (clock and sleep are injected), so spacing is asserted exactly and the tests run instantly.
 - **Retry tested with a fake HTTP session**: backoff 1-2-4 s on 429/5xx/connection errors, `Retry-After` honoured, gives up after N attempts, 404 not retried.
 - The database side of extract is verified by re-running it (second run loads 0 rows) rather than by unit tests.
+
+## Company selection
+
+- **Technology only**: 11 large US tech companies in 4 segments (Semiconductors: NVDA, AMD, QCOM, INTC; Software: MSFT, ORCL; Internet & Media: GOOGL, META, NFLX; Hardware & Devices: AAPL, TSLA), listed in `data/companies.csv`. The "sector" dimension holds these segments, so cross-segment margin comparisons still work.
+- **Six different fiscal year ends** (Jan NVDA, May ORCL, Jun MSFT, Sep AAPL/QCOM, Dec others) — a deliberate test of the calendar-quarter mapping.
+- **Excluded on data grounds**:
+  - *Foreign private issuers* such as TSMC (TSM) file an annual 20-F under IFRS in local currency, with no quarterly 10-Q and no us-gaap tags, so they cannot be compared quarter by quarter.
+  - *Very recent listings* such as SpaceX (SPCX, listed 2026) have only one or two quarters of XBRL data.
+  - *Commodities* such as gold have no financial statements; a price series would need another source and model.
+- **Changing the list**: edit `data/companies.csv` and run `extract`; new companies are loaded in full, existing ones incrementally. Staging rows of removed companies are not deleted automatically — the core layer only uses companies in the list.

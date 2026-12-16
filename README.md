@@ -1,6 +1,6 @@
 # finance-bi
 
-Financial data for ~20 US-listed companies (5 sectors, 5 years of quarterly data), extracted from SEC EDGAR, modelled in a SQL Server data warehouse, and reported in Power BI.
+Financial data for 11 US-listed technology companies (4 segments: semiconductors, software, internet & media, hardware & devices; 5 years of quarterly data), extracted from SEC EDGAR, modelled in a SQL Server data warehouse, and reported in Power BI.
 
 > Work in progress — full documentation (data flow, design decisions, how to run, limitations) will be added as the project is built.
 
