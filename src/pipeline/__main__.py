@@ -10,6 +10,7 @@ from .dq import run_dq
 from .extract import run_extract
 from .guidance import run_load_guidance
 from .logsetup import setup_logging
+from .run import run_pipeline
 from .sqlrunner import run_scripts, script_files, test_files
 from .transform import run_transform
 
@@ -74,6 +75,12 @@ def cmd_dq(_: argparse.Namespace) -> int:
     return 0 if run_dq() else 1
 
 
+def cmd_run(_: argparse.Namespace) -> int:
+    """init-db -> extract -> load-guidance -> transform -> dq; exit 1 at the first failing step."""
+    setup_logging()
+    return 0 if run_pipeline() else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="pipeline", description="finance-bi data pipeline")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -86,6 +93,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("test-sql", help="run SQL tests in sql/tests/ (rolled back)").set_defaults(func=cmd_test_sql)
     sub.add_parser("transform", help="rebuild core dimensions and facts from staging").set_defaults(func=cmd_transform)
     sub.add_parser("dq", help="run data quality checks (exit 1 on errors)").set_defaults(func=cmd_dq)
+    sub.add_parser("run", help="full pipeline: init-db, extract, load-guidance, transform, dq "
+                              "(exit 1 on the first failure)").set_defaults(func=cmd_run)
 
     args = parser.parse_args(argv)
     return args.func(args)

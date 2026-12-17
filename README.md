@@ -19,6 +19,8 @@ python -m pipeline extract   # load new SEC filings into staging (incremental)
 python -m pipeline load-guidance  # load data/guidance.csv (see docs/guidance.md)
 python -m pipeline transform # rebuild the core layer (dimensions, facts) from staging
 python -m pipeline dq        # data quality checks (exit 1 on errors; results in dq.*)
+python -m pipeline run     # all of the above in order (init-db → extract → load-guidance → transform → dq);
+                            # exit 1 on the first failure — for scheduled runs, see docs/scheduling.md
 pytest                       # unit tests (no network or database needed)
 python -m pipeline test-sql   # SQL tests: quarterly logic and DQ checks (rolled back, DB unchanged)
 ```
