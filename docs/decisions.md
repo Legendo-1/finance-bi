@@ -126,3 +126,9 @@ Short notes on what was built and why, phase by phase.
 - **Like-for-like aggregation**: margins divide by revenue only where the numerator exists (Oracle and HPE have no gross profit; otherwise the Software margin would be Microsoft's gross profit over Microsoft's and Oracle's revenue); YoY and TTM FCF margin only use companies with values in both periods/measures; TTM is blank unless all four quarters exist; free cash flow needs both OCF and capex in the same quarter (NVIDIA's missing Q4 capex would otherwise show OCF as FCF).
 - **Actual vs guidance is compared per company-quarter, then aggregated**, grouping by the dimension columns (which filter both fact tables). Result: 27 quarters above the range, 18 within, 0 below; actuals 4.6% above the midpoint on average.
 - **The .pbix is not committed** (it contains the imported data); the repository gets the `.pbit` template and screenshots.
+
+## Final check (P11)
+
+- **Clean build from an empty server**: dropped `FinanceDW`, ran `python -m pipeline run`: exit 0 in 146 s (extract 132 s, mostly the 20 downloads; network-dependent), 511,538 facts from 1,261 filings, 679 company-quarters with a checksum identical to the database before the drop, DQ 0 errors / 106 findings. A second run loaded 0 rows. pytest (27) and the SQL tests pass.
+- A first attempt failed at extract with a transient network error to sec.gov: the retries (1-2-4-8 s) gave up, the run stopped with exit 1 and logged the failure, and re-running was the whole recovery — as designed.
+- **Repository**: only code, SQL, documentation, the two hand-maintained CSVs and a small test fixture have ever been committed; no `.env`, logs, downloaded data or `.pbix`.
