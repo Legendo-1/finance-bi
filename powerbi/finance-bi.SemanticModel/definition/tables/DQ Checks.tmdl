@@ -1,0 +1,57 @@
+table 'DQ Checks'
+	lineageTag: 35f1a17d-ed95-5fe5-a549-9b4303b09c77
+
+	column run_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 30278541-ef87-5e8f-8698-979c32f240c4
+		summarizeBy: none
+		sourceColumn: run_id
+
+	column check_name
+		dataType: string
+		lineageTag: 80c0be66-827d-57dd-873d-98709bdf05fa
+		summarizeBy: none
+		sourceColumn: check_name
+
+	column severity
+		dataType: string
+		lineageTag: 951b57c7-6610-5a4b-a7db-889e5e53c461
+		summarizeBy: none
+		sourceColumn: severity
+
+	column description
+		dataType: string
+		lineageTag: 209f445f-e398-5516-8e5b-132fbd52299c
+		summarizeBy: none
+		sourceColumn: description
+
+	column affected_rows
+		dataType: int64
+		formatString: 0
+		lineageTag: f3f2bfa6-9b4a-5c97-846a-6b8791a309c7
+		summarizeBy: none
+		sourceColumn: affected_rows
+
+	column status
+		dataType: string
+		lineageTag: 427628ed-61cd-5b40-955c-235d5ec94f52
+		summarizeBy: none
+		sourceColumn: status
+
+	column checked_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		lineageTag: 98c3f0d2-9b65-512a-8686-a4780f83ceab
+		summarizeBy: none
+		sourceColumn: checked_at
+
+	partition 'DQ Checks-c98e879b-a71a-56d2-8246-cfb534f7b697' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema = "dq", Item = "v_check_results_latest"]}[Data]
+				in
+				    Data
+

@@ -1,0 +1,124 @@
+table Lineage
+	lineageTag: 4ece818f-b673-5d56-9704-3c8f82438ca2
+
+	column company_key
+		dataType: int64
+		isHidden
+		lineageTag: 086c1dee-345e-5038-99d5-dc3f95d3359a
+		summarizeBy: none
+		sourceColumn: company_key
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: dec35e4c-8ff3-5435-9590-7d703e285c25
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column fiscal_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 2927df16-0e64-57b2-8681-6fc183897494
+		summarizeBy: none
+		sourceColumn: fiscal_year
+
+	column fiscal_quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: ac5af723-e9df-55df-a9cc-c4d10a6ec436
+		summarizeBy: none
+		sourceColumn: fiscal_quarter
+
+	column metric
+		dataType: string
+		lineageTag: bbb752b3-b56e-5880-8668-6b2c7523f095
+		summarizeBy: none
+		sourceColumn: metric
+
+	column value
+		dataType: double
+		formatString: #,0
+		lineageTag: 43cb5eb8-1cf6-52fd-b312-b6343eb33919
+		summarizeBy: none
+		sourceColumn: value
+
+	column method
+		dataType: string
+		lineageTag: ae11c2f8-1674-5071-a450-9d36cd2907dc
+		summarizeBy: none
+		sourceColumn: method
+
+	column mixed_restatement
+		dataType: boolean
+		lineageTag: d7477d4c-b087-5a25-9754-b207c5d298dd
+		summarizeBy: none
+		sourceColumn: mixed_restatement
+
+	column tag
+		dataType: string
+		lineageTag: ddf1aab4-63b2-5c3c-902a-ba89dfbe33d8
+		summarizeBy: none
+		sourceColumn: tag
+
+	column quarter_start
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 37bb4903-35d9-56a4-acc0-7b74b8a199da
+		summarizeBy: none
+		sourceColumn: quarter_start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column quarter_end
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: bca7cf44-195c-5ae8-be3e-f5b3f2c9ff25
+		summarizeBy: none
+		sourceColumn: quarter_end
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column source_accn
+		dataType: string
+		lineageTag: 6993826b-9902-550f-b518-8c218983c804
+		summarizeBy: none
+		sourceColumn: source_accn
+
+	column source_filed
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 258450d4-0c0a-5d83-b635-1e68c3ee889f
+		summarizeBy: none
+		sourceColumn: source_filed
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column source_url
+		dataType: string
+		lineageTag: b7fc37fa-6c9b-5996-a96a-5e25f24affb0
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: source_url
+
+	column minus_accn
+		dataType: string
+		lineageTag: 2a04f8e4-5f66-51c4-89e8-9a83303c146a
+		summarizeBy: none
+		sourceColumn: minus_accn
+
+	column minus_url
+		dataType: string
+		lineageTag: 0c26656d-9596-5591-8b17-81dbe1c104bb
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: minus_url
+
+	partition Lineage-13544f3f-acf1-563d-bd6b-a26a9aceb8f6 = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema = "core", Item = "v_pbi_metric_lineage"]}[Data]
+				in
+				    Data
+

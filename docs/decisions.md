@@ -126,7 +126,7 @@ Short notes on what was built and why, phase by phase.
 - **"Latest quarter" is computed, not hard-coded**: `Date[Relative Quarter]` = 0 for the latest calendar quarter all 20 companies have reported (2026 Q4 has only Oracle so far), so the report moves forward by itself after a refresh.
 - **Like-for-like aggregation**: margins divide by revenue only where the numerator exists (Oracle and HPE have no gross profit; otherwise the Software margin would be Microsoft's gross profit over Microsoft's and Oracle's revenue); YoY and TTM FCF margin only use companies with values in both periods/measures; TTM is blank unless all four quarters exist; free cash flow needs both OCF and capex in the same quarter (NVIDIA's missing Q4 capex would otherwise show OCF as FCF).
 - **Actual vs guidance is compared per company-quarter, then aggregated**, grouping by the dimension columns (which filter both fact tables). Result: 27 quarters above the range, 18 within, 0 below; actuals 4.6% above the midpoint on average.
-- **The .pbix is not committed** (it contains the imported data); the repository gets the `.pbit` template and screenshots.
+- **The report is a Power BI Project (`.pbip`), not a `.pbix`**: the semantic model is stored as TMDL text files (one file per table, measures as readable DAX), so changes show up in `git diff` and can be reviewed like code; the data cache is gitignored, so no imported data is committed. Server and database are model parameters. The model was checked by loading it into Microsoft's Tabular Object Model (8 tables, 9 relationships, 37 measures).
 
 ## Final check (P11)
 

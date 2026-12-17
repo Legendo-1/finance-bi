@@ -25,8 +25,8 @@ with each company's own guidance.
 ![Data quality](docs/img/data_quality.png)
 -->
 *Screenshots of the four report pages (Overview, Company detail, Actual vs guidance, Data quality) will be
-added here.* The report is specified in [docs/powerbi.md](docs/powerbi.md); the Power BI template
-(`powerbi/finance-bi.pbit`, no data) will be committed with them.
+added here.* The report is a Power BI Project in [`powerbi/`](powerbi/) (text files, no data: open
+`finance-bi.pbip` and refresh), specified in [docs/powerbi.md](docs/powerbi.md).
 
 ## Data flow
 
@@ -101,7 +101,7 @@ new filings. The steps can also be run one by one:
 | `python -m pipeline test-sql` | SQL tests for the quarterly logic and the DQ checks (rolled back) |
 
 Scheduling with Windows Task Scheduler: [docs/scheduling.md](docs/scheduling.md).
-Power BI: connect to `localhost\SQLEXPRESS` / `FinanceDW` and follow [docs/powerbi.md](docs/powerbi.md).
+Power BI: open `powerbi/finance-bi.pbip` and refresh ([docs/powerbi.md](docs/powerbi.md)).
 
 ## Design decisions
 
@@ -166,6 +166,7 @@ NVIDIA Q3 FY2025 35,082 (guidance 32,500 ± 2%).
 | `tests/` | pytest unit tests and a small companyfacts fixture |
 | `data/` | `companies.csv` (tickers, names, segments), `guidance.csv` and its template — no downloaded data |
 | `docs/` | Design decisions, Power BI specification, guidance data, scheduling |
+| `powerbi/` | Power BI Project: semantic model in TMDL (tables, relationships, measures) and the report |
 
 Data: SEC EDGAR (public domain, accessed under the SEC's fair-access rules). This is a portfolio
 project, not investment advice.

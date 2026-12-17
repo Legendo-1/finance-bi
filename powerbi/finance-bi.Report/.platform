@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "finance-bi"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4436ffa6-345a-461a-9131-bd47a3bdb170"
+  }
+}

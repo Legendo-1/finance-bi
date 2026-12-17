@@ -1,0 +1,36 @@
+relationship 5cef0b67-f374-50f8-b392-42915a2730e9
+	fromColumn: Financials.company_key
+	toColumn: Company.company_key
+
+relationship 2c06e536-b537-52ff-8e8e-090a9e4ddc8c
+	fromColumn: Financials.date_key
+	toColumn: Date.date_key
+
+relationship 2b1bfe08-75e2-522b-a224-23bf489aa090
+	fromColumn: Guidance.company_key
+	toColumn: Company.company_key
+
+relationship 0eb0f420-d143-5fa5-8703-2b78a4622aeb
+	fromColumn: Guidance.date_key
+	toColumn: Date.date_key
+
+relationship fa14ebb6-59a5-58e4-b2b4-12008170592b
+	fromColumn: Lineage.company_key
+	toColumn: Company.company_key
+
+relationship 65c6c169-584e-5229-999f-7a985f23d43b
+	fromColumn: Lineage.date_key
+	toColumn: Date.date_key
+
+relationship d265f76b-e417-54b0-a3a9-f74c2ac2a206
+	fromColumn: 'DQ Findings'.company_key
+	toColumn: Company.company_key
+
+relationship 9458c79f-daef-5407-a103-6fef9e54b87d
+	fromColumn: 'DQ Findings'.date_key
+	toColumn: Date.date_key
+
+relationship 48595216-3ccf-5f89-b623-1b25d00d29ca
+	fromColumn: 'DQ Findings'.check_name
+	toColumn: 'DQ Checks'.check_name
+

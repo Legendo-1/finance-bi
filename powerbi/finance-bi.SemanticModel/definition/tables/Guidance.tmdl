@@ -1,0 +1,81 @@
+table Guidance
+	lineageTag: f33ec2f7-7d72-5c5c-bee7-6952c35fad1c
+
+	column company_key
+		dataType: int64
+		isHidden
+		lineageTag: a83f4be6-534a-563b-bceb-2e7d73d8ca22
+		summarizeBy: none
+		sourceColumn: company_key
+
+	column fiscal_year
+		dataType: int64
+		formatString: 0
+		lineageTag: a9afa66f-03f1-5af1-a7ea-0e269705b425
+		summarizeBy: none
+		sourceColumn: fiscal_year
+
+	column fiscal_quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: d9feeecb-3a63-5c05-88b9-364c1afd181d
+		summarizeBy: none
+		sourceColumn: fiscal_quarter
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 5dd9dbed-58ad-560a-8c63-cc5fcdb11a09
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column revenue_low
+		dataType: double
+		isHidden
+		lineageTag: fb2a840b-2a2c-59e0-b706-f0d5bc1c289e
+		summarizeBy: sum
+		sourceColumn: revenue_low
+
+	column revenue_high
+		dataType: double
+		isHidden
+		lineageTag: d9889a06-9505-5184-8cd7-25effca175c3
+		summarizeBy: sum
+		sourceColumn: revenue_high
+
+	column revenue_mid
+		dataType: double
+		isHidden
+		lineageTag: f16a7870-9ecc-537d-a87e-4e919fa73ac0
+		summarizeBy: sum
+		sourceColumn: revenue_mid
+
+	column issued_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 15ddd968-5668-50f0-85c5-58d3ed86f1b7
+		summarizeBy: none
+		sourceColumn: issued_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column source_url
+		dataType: string
+		lineageTag: c6b0bc75-d032-59d1-b4a8-7b3f8f1db102
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: source_url
+
+	column 'Fiscal Quarter' = "FY" & Guidance[fiscal_year] & " Q" & Guidance[fiscal_quarter]
+		lineageTag: 04eaa122-b81d-5339-82ab-b43fe2e11055
+		summarizeBy: none
+
+	partition Guidance-d60eae26-1f52-515c-8a3e-ca6e14a770a7 = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema = "core", Item = "fact_guidance"]}[Data]
+				in
+				    Data
+

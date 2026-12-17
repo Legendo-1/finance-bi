@@ -1,0 +1,65 @@
+table Company
+	lineageTag: 6c12954e-8305-5dd0-8118-bfe9057f8f0c
+
+	column company_key
+		dataType: int64
+		isHidden
+		lineageTag: 3ad77eb8-6a08-5e42-9109-30e1c97cfa0a
+		summarizeBy: none
+		sourceColumn: company_key
+
+	column ticker
+		dataType: string
+		lineageTag: a835e7ea-4ab4-5adb-ab9a-7bdfbb01e696
+		summarizeBy: none
+		sourceColumn: ticker
+
+	column company_name
+		dataType: string
+		lineageTag: 26565f52-4908-5557-bf25-d3f434cd03c8
+		summarizeBy: none
+		sourceColumn: company_name
+
+	column segment
+		dataType: string
+		lineageTag: 308f8e16-7fa6-5847-be58-458be913d1df
+		summarizeBy: none
+		sourceColumn: segment
+
+	column cik
+		dataType: int64
+		isHidden
+		lineageTag: 53f465fa-6a8b-531b-902a-a333663308f5
+		summarizeBy: none
+		sourceColumn: cik
+
+	column fiscal_year_end_month
+		dataType: int64
+		isHidden
+		lineageTag: ee59b805-9a0f-5a08-a228-b83f858ce1fc
+		summarizeBy: none
+		sourceColumn: fiscal_year_end_month
+
+	column fiscal_year_end
+		dataType: string
+		lineageTag: 826c43b2-56c4-5ade-bc69-f20db56ca7a3
+		summarizeBy: none
+		sourceColumn: fiscal_year_end
+		sortByColumn: fiscal_year_end_month
+
+	column sec_filings_url
+		dataType: string
+		lineageTag: 0ef0f336-0ac2-5586-9699-083f11731c64
+		dataCategory: WebUrl
+		summarizeBy: none
+		sourceColumn: sec_filings_url
+
+	partition Company-ddd7c148-07d2-5a46-ad30-afc80fe67ccd = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema = "core", Item = "v_pbi_company"]}[Data]
+				in
+				    Data
+

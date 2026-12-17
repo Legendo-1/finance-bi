@@ -1,21 +1,27 @@
 # Power BI report specification
 
-How to build the report on top of `FinanceDW`: data model, relationships, DAX measures and four pages.
+The report on top of `FinanceDW`: data model, relationships, DAX measures and four pages.
+The data model (sections 1–3) is in the repository as a Power BI Project, `powerbi/finance-bi.pbip`;
+the report pages (section 4) are built on it in Power BI Desktop.
 Everything the report needs is computed in SQL (quarters, fiscal labels, guidance keys, data quality);
 Power BI only imports, relates and aggregates.
 
 Expected numbers to check the finished report against are at the end ([Verify](#verify-the-finished-report)).
 
-## 1. Connect
+## 1. Open and connect
 
 1. Run the pipeline first: `python -m pipeline run` (exit 0).
-2. Power BI Desktop → **Get data → SQL Server**
-   - Server: `localhost\SQLEXPRESS`, Database: `FinanceDW`
-   - Data connectivity mode: **Import** (~5,000 rows in total; DirectQuery would only add latency)
-   - Credentials: **Windows** (current user). If Power BI says the encrypted connection failed
-     (the local instance has a self-signed certificate), accept the offer to connect without encryption — local machine only.
-3. In the Navigator, tick the seven objects below and click **Transform data**, rename each query to its model name, then **Close & Apply**.
-   No other Power Query steps are needed.
+2. Open `powerbi/finance-bi.pbip` in Power BI Desktop. The project holds the model definition only
+   (text files, TMDL), no data, so the tables are empty until the first refresh.
+3. **Home → Refresh**. The first time, Power BI asks for credentials for `localhost\SQLEXPRESS;FinanceDW`:
+   choose **Windows → Use my current credentials**. If it then says the encrypted connection failed
+   (the local instance has a self-signed certificate), accept the offer to connect without encryption — local machine only.
+   Credentials are stored in Power BI's own settings on this machine, never in the project files.
+4. Server and database are the model parameters `SqlServer` and `SqlDatabase`
+   (Transform data → Edit parameters) if the database lives elsewhere.
+
+Import mode: ~5,000 rows in total; DirectQuery would only add latency. Each table imports one object
+as it is — no other Power Query steps:
 
 | Model table | Source object | Rows (2026-12-17) | Grain |
 |---|---|---:|---|
@@ -27,10 +33,14 @@ Expected numbers to check the finished report against are at the end ([Verify](#
 | `DQ Checks` | `dq.v_check_results_latest` | 15 | one check, newest DQ run |
 | `DQ Findings` | `dq.v_check_findings_latest` | 106 | one finding, newest DQ run |
 
-Save the working file as `powerbi/finance-bi.pbix` (gitignored: a .pbix contains the imported data).
-For the repository, export a template without data: **File → Export → Power BI template** → `powerbi/finance-bi.pbit`.
+Save with **File → Save** (it stays a project). Git keeps the definition; the data cache
+(`.pbi/cache.abf`) and local settings are gitignored, so no imported data is committed.
+Desktop may add or reorder some lines on the first save (lineage tags, annotations): commit that once.
 
 To refresh: run the pipeline, then **Home → Refresh**.
+
+To build the model by hand instead (blank report): Get data → SQL Server → Import, tick the seven objects,
+rename the queries to the model names, and apply sections 2–3.
 
 ## 2. Model
 

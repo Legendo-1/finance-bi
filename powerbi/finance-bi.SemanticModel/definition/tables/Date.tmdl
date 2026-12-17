@@ -1,0 +1,82 @@
+table Date
+	lineageTag: c46b1c10-c351-5319-bd8c-3e01ebfd3300
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 2bc19528-7ba0-579f-a60b-2f85849275d2
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column calendar_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 40ae1ba7-6723-5989-a3f1-d50a6ea5372b
+		summarizeBy: none
+		sourceColumn: calendar_year
+
+	column calendar_quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 365a0fdf-25f6-53e9-a291-601ab93394e9
+		summarizeBy: none
+		sourceColumn: calendar_quarter
+
+	column quarter_label
+		dataType: string
+		lineageTag: 0f526d93-2d0c-5585-a991-a7b86d7209a9
+		summarizeBy: none
+		sourceColumn: quarter_label
+		sortByColumn: quarter_seq
+
+	column quarter_start_date
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: 7b3e6af2-a6bc-51c3-b99a-6fe84830b2eb
+		summarizeBy: none
+		sourceColumn: quarter_start_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column quarter_end_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: e84a6570-43f9-5103-be09-d8392939a12f
+		summarizeBy: none
+		sourceColumn: quarter_end_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column quarter_seq
+		dataType: int64
+		isHidden
+		lineageTag: 9f5dffec-20d4-54eb-aa87-caeba4f1606b
+		summarizeBy: none
+		sourceColumn: quarter_seq
+
+	column 'Relative Quarter' =
+			VAR CompanyCount = COUNTROWS ( ALL ( Company ) )
+			VAR CompaniesPerQuarter =
+			    GROUPBY ( Financials, Financials[date_key], "@companies", SUMX ( CURRENTGROUP (), 1 ) )
+			VAR LatestFullKey =
+			    MAXX ( FILTER ( CompaniesPerQuarter, [@companies] = CompanyCount ), Financials[date_key] )
+			VAR LatestFullSeq =
+			    LOOKUPVALUE ( 'Date'[quarter_seq], 'Date'[date_key], LatestFullKey )
+			RETURN
+			    'Date'[quarter_seq] - LatestFullSeq
+		formatString: 0
+		lineageTag: 6e83abc4-6ee7-58de-8513-a79932db192b
+		summarizeBy: none
+
+	partition Date-54fc387d-f1d1-5b33-9e9e-aff0e0a1bdaa = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema = "core", Item = "dim_date"]}[Data]
+				in
+				    Data
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,351 @@
+table _Measures
+	lineageTag: 82c4d6f9-1b45-52e2-a0f7-cfd6d6761e16
+
+	measure Revenue = SUM ( Financials[revenue] )
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Financials
+		lineageTag: 768d38e9-a779-5a6b-8ebc-641aaca76a51
+
+	measure 'Gross Profit' = SUM ( Financials[gross_profit] )
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Financials
+		lineageTag: 5d38eff9-9b93-560f-93e2-dd7477ffb0ef
+
+	measure 'Operating Income' = SUM ( Financials[operating_income] )
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Financials
+		lineageTag: da0bfd2f-a0e9-52d3-84e8-47a86aee2793
+
+	measure 'Net Income' = SUM ( Financials[net_income] )
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Financials
+		lineageTag: 76a13ea3-16ff-5e4e-9864-0800022ee1ba
+
+	measure 'Operating Cash Flow' = SUM ( Financials[operating_cash_flow] )
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Financials
+		lineageTag: 65a4c152-43f7-5f00-bb7e-a5f6237aef0c
+
+	measure Capex =
+			-- positive = cash spent
+			SUM ( Financials[capex] )
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Financials
+		lineageTag: 2842782f-025d-5d72-a2f8-8cd343f60050
+
+	measure 'Free Cash Flow' =
+			-- Only company-quarters with both OCF and capex (NVIDIA has no capex for its Q4s 2018-2022).
+			SUMX (
+			    FILTER (
+			        Financials,
+			        NOT ISBLANK ( Financials[operating_cash_flow] ) && NOT ISBLANK ( Financials[capex] )
+			    ),
+			    Financials[operating_cash_flow] - Financials[capex]
+			)
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Financials
+		lineageTag: a637f579-f44a-5340-9923-4867231569eb
+
+	measure 'Gross Margin %' =
+			-- Revenue only where gross profit exists (Oracle, HPE after 2020 have none).
+			DIVIDE ( [Gross Profit], CALCULATE ( [Revenue], NOT ISBLANK ( Financials[gross_profit] ) ) )
+		formatString: 0.0%
+		displayFolder: Margins
+		lineageTag: 42adb7cd-2cfd-5afe-bc0e-d38842a51cb9
+
+	measure 'Operating Margin %' = DIVIDE ( [Operating Income], CALCULATE ( [Revenue], NOT ISBLANK ( Financials[operating_income] ) ) )
+		formatString: 0.0%
+		displayFolder: Margins
+		lineageTag: 2c349b67-fcd5-5f70-b89c-54f4494f4204
+
+	measure 'Net Margin %' = DIVIDE ( [Net Income], CALCULATE ( [Revenue], NOT ISBLANK ( Financials[net_income] ) ) )
+		formatString: 0.0%
+		displayFolder: Margins
+		lineageTag: f9da1cca-b595-5643-8ada-dbaf81c8fdc9
+
+	measure 'FCF Margin %' =
+			DIVIDE (
+			    [Free Cash Flow],
+			    CALCULATE (
+			        [Revenue],
+			        NOT ISBLANK ( Financials[operating_cash_flow] ),
+			        NOT ISBLANK ( Financials[capex] )
+			    )
+			)
+		formatString: 0.0%
+		displayFolder: Margins
+		lineageTag: 66cc7295-e71c-57d9-8f1f-2477088dd2b7
+
+	measure 'Revenue PY' =
+			-- The selected quarter(s) shifted back four quarters (works for one quarter or a whole year).
+			VAR SelectedSeqs = VALUES ( 'Date'[quarter_seq] )
+			RETURN
+			    CALCULATE (
+			        [Revenue],
+			        REMOVEFILTERS ( 'Date' ),
+			        TREATAS ( SELECTCOLUMNS ( SelectedSeqs, "seq", 'Date'[quarter_seq] - 4 ), 'Date'[quarter_seq] )
+			    )
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Growth & TTM
+		lineageTag: 7c016dc7-7d03-5350-a801-af3bf99fbb05
+
+	measure 'Revenue YoY %' =
+			-- Like-for-like: only companies with revenue in both periods.
+			VAR Pairs =
+			    FILTER (
+			        ADDCOLUMNS ( VALUES ( Company[company_key] ), "@cur", [Revenue], "@py", [Revenue PY] ),
+			        NOT ISBLANK ( [@cur] ) && NOT ISBLANK ( [@py] )
+			    )
+			VAR Cur = SUMX ( Pairs, [@cur] )
+			VAR Py = SUMX ( Pairs, [@py] )
+			RETURN
+			    DIVIDE ( Cur - Py, Py )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Growth & TTM
+		lineageTag: f6f1809b-abb6-56f5-b433-6d0b71b4928e
+
+	measure 'Revenue TTM' =
+			-- Trailing twelve months per company, ending at the company's latest quarter in the current filter
+			-- context; blank unless all four quarters have revenue.
+			SUMX (
+			    VALUES ( Company[company_key] ),
+			    VAR LastSeq = CALCULATE ( MAXX ( Financials, RELATED ( 'Date'[quarter_seq] ) ) )
+			    RETURN
+			        CALCULATE (
+			            IF ( COUNT ( Financials[revenue] ) = 4, [Revenue] ),
+			            REMOVEFILTERS ( 'Date' ),
+			            'Date'[quarter_seq] > LastSeq - 4,
+			            'Date'[quarter_seq] <= LastSeq
+			        )
+			)
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Growth & TTM
+		lineageTag: f81a3c4b-018e-5035-ab82-59294c749f96
+
+	measure 'Free Cash Flow TTM' =
+			SUMX (
+			    VALUES ( Company[company_key] ),
+			    VAR LastSeq = CALCULATE ( MAXX ( Financials, RELATED ( 'Date'[quarter_seq] ) ) )
+			    RETURN
+			        CALCULATE (
+			            VAR QuartersWithBoth =
+			                FILTER (
+			                    Financials,
+			                    NOT ISBLANK ( Financials[operating_cash_flow] ) && NOT ISBLANK ( Financials[capex] )
+			                )
+			            RETURN
+			                IF (
+			                    COUNTROWS ( QuartersWithBoth ) = 4,
+			                    SUMX ( QuartersWithBoth, Financials[operating_cash_flow] - Financials[capex] )
+			                ),
+			            REMOVEFILTERS ( 'Date' ),
+			            'Date'[quarter_seq] > LastSeq - 4,
+			            'Date'[quarter_seq] <= LastSeq
+			        )
+			)
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Growth & TTM
+		lineageTag: 6eb01dc0-3ba9-53ee-8c40-ff648a48035b
+
+	measure 'FCF Margin TTM %' =
+			-- Same companies in numerator and denominator.
+			VAR Pairs =
+			    FILTER (
+			        ADDCOLUMNS ( VALUES ( Company[company_key] ), "@fcf", [Free Cash Flow TTM], "@rev", [Revenue TTM] ),
+			        NOT ISBLANK ( [@fcf] ) && NOT ISBLANK ( [@rev] )
+			    )
+			RETURN
+			    DIVIDE ( SUMX ( Pairs, [@fcf] ), SUMX ( Pairs, [@rev] ) )
+		formatString: 0.0%
+		displayFolder: Growth & TTM
+		lineageTag: 42ba6e2f-e9c6-5e51-802f-56f94198f087
+
+	measure 'Guidance Low' = SUM ( Guidance[revenue_low] )
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Guidance
+		lineageTag: ca883fe9-6507-5e59-9a9c-c5d70bab2f9a
+
+	measure 'Guidance High' = SUM ( Guidance[revenue_high] )
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Guidance
+		lineageTag: 2ee85de8-a42e-52e0-8657-354d88478fd5
+
+	measure 'Guidance Mid' = SUM ( Guidance[revenue_mid] )
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Guidance
+		lineageTag: fb660a1f-9052-5273-adf3-ccbbf6558a82
+
+	measure 'Guided Revenue' =
+			-- Actual revenue, only where a guidance row is in context (avoids phantom rows in tables that mix
+			-- Guidance columns with Company/Date columns).
+			IF ( NOT ISEMPTY ( Guidance ), [Revenue] )
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Guidance
+		lineageTag: 222b7979-8a1a-53c8-b9c1-2fd16a202313
+
+	measure 'Revenue vs Guidance Mid %' =
+			-- Compared per company-quarter, grouped by the dimension columns (they filter both fact tables).
+			VAR Guided =
+			    FILTER (
+			        ADDCOLUMNS (
+			            SUMMARIZE ( Guidance, Company[company_key], 'Date'[date_key] ),
+			            "@actual", [Revenue],
+			            "@mid", [Guidance Mid]
+			        ),
+			        NOT ISBLANK ( [@actual] )
+			    )
+			RETURN
+			    DIVIDE ( SUMX ( Guided, [@actual] ) - SUMX ( Guided, [@mid] ), SUMX ( Guided, [@mid] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Guidance
+		lineageTag: d37e589e-a0b4-57f6-ae76-7f5021af47a2
+
+	measure 'Guidance Outcome' =
+			IF (
+			    HASONEVALUE ( Company[company_key] ) && HASONEVALUE ( 'Date'[date_key] )
+			        && NOT ISBLANK ( [Guidance Mid] ),
+			    VAR Actual = [Revenue]
+			    RETURN
+			        SWITCH (
+			            TRUE (),
+			            ISBLANK ( Actual ), "Not reported yet",
+			            Actual > [Guidance High], "Above range",
+			            Actual < [Guidance Low], "Below range",
+			            "Within range"
+			        )
+			)
+		displayFolder: Guidance
+		lineageTag: 43e03a77-cfa2-5321-9fa5-5d73029fcde8
+
+	measure 'Within Guidance Range' = SWITCH ( [Guidance Outcome], "Within range", 1, "Above range", 0, "Below range", 0 )
+		formatString: 0
+		displayFolder: Guidance
+		lineageTag: 83797e50-d318-5673-aaa0-4ca52e43c5f7
+
+	measure 'Quarters Above Range' =
+			COUNTROWS (
+			    FILTER (
+			        ADDCOLUMNS (
+			            SUMMARIZE ( Guidance, Company[company_key], 'Date'[date_key] ),
+			            "@actual", [Revenue], "@high", [Guidance High]
+			        ),
+			        NOT ISBLANK ( [@actual] ) && [@actual] > [@high]
+			    )
+			) + 0
+		formatString: 0
+		displayFolder: Guidance
+		lineageTag: 275ec14e-3b7a-5a05-a3dc-f50727d0435a
+
+	measure 'Quarters Within Range' =
+			COUNTROWS (
+			    FILTER (
+			        ADDCOLUMNS (
+			            SUMMARIZE ( Guidance, Company[company_key], 'Date'[date_key] ),
+			            "@actual", [Revenue], "@low", [Guidance Low], "@high", [Guidance High]
+			        ),
+			        NOT ISBLANK ( [@actual] ) && [@actual] >= [@low] && [@actual] <= [@high]
+			    )
+			) + 0
+		formatString: 0
+		displayFolder: Guidance
+		lineageTag: bf11080a-7760-5885-9662-c0aaf858b8a0
+
+	measure 'Quarters Below Range' =
+			COUNTROWS (
+			    FILTER (
+			        ADDCOLUMNS (
+			            SUMMARIZE ( Guidance, Company[company_key], 'Date'[date_key] ),
+			            "@actual", [Revenue], "@low", [Guidance Low]
+			        ),
+			        NOT ISBLANK ( [@actual] ) && [@actual] < [@low]
+			    )
+			) + 0
+		formatString: 0
+		displayFolder: Guidance
+		lineageTag: ae5a3a1c-ebbd-5f15-97d0-6fe819a5b73d
+
+	measure 'Guidance Outcome Color' =
+			SWITCH (
+			    [Guidance Outcome],
+			    "Above range", "#2E7D32",
+			    "Within range", "#1565C0",
+			    "Below range", "#C62828",
+			    "Not reported yet", "#9E9E9E"
+			)
+		displayFolder: Guidance
+		lineageTag: 6744d46f-6531-5d7c-b6b5-de812f8c52f8
+
+	measure 'Checks Run' = COUNTROWS ( 'DQ Checks' )
+		formatString: 0
+		displayFolder: Data quality
+		lineageTag: e1bb1872-4dbf-59f9-b994-2f514a916d1a
+
+	measure 'Checks Passed' = CALCULATE ( COUNTROWS ( 'DQ Checks' ), 'DQ Checks'[status] = "passed" ) + 0
+		formatString: 0
+		displayFolder: Data quality
+		lineageTag: 66556ab6-6213-57c2-bf73-7c70ce589483
+
+	measure 'Checks With Warnings' = CALCULATE ( COUNTROWS ( 'DQ Checks' ), 'DQ Checks'[status] = "warning" ) + 0
+		formatString: 0
+		displayFolder: Data quality
+		lineageTag: 5f136c4c-3904-5988-81f7-b8d2824b025b
+
+	measure 'Checks With Errors' = CALCULATE ( COUNTROWS ( 'DQ Checks' ), 'DQ Checks'[status] = "error" ) + 0
+		formatString: 0
+		displayFolder: Data quality
+		lineageTag: 99e64b2a-c13f-55df-9864-2ad565d43f96
+
+	measure Findings = COUNTROWS ( 'DQ Findings' ) + 0
+		formatString: 0
+		displayFolder: Data quality
+		lineageTag: 1d7a18eb-da98-5b46-9752-669277b5f035
+
+	measure 'Last DQ Run (UTC)' = MAX ( 'DQ Checks'[checked_at] )
+		formatString: yyyy-mm-dd hh:nn
+		displayFolder: Data quality
+		lineageTag: 4e553b01-e8e7-5361-ac39-89425c1f2e64
+
+	measure 'DQ Status Color' =
+			SWITCH (
+			    SELECTEDVALUE ( 'DQ Checks'[status] ),
+			    "passed", "#2E7D32",
+			    "info", "#1565C0",
+			    "warning", "#EF6C00",
+			    "error", "#C62828"
+			)
+		displayFolder: Data quality
+		lineageTag: 87a9218d-51f5-5f7b-aeb7-7c4ffcf955f5
+
+	measure 'Latest Full Quarter' = CALCULATE ( SELECTEDVALUE ( 'Date'[quarter_label] ), REMOVEFILTERS ( 'Date' ), 'Date'[Relative Quarter] = 0 )
+		displayFolder: Labels
+		lineageTag: 72f8435c-2f52-5169-908c-0d31cbdb2f00
+
+	measure 'Overview Title' = "US tech: " & [Latest Full Quarter] & " (calendar quarter)"
+		displayFolder: Labels
+		lineageTag: 5acb9834-45d8-5c2d-af98-bc8133a390c2
+
+	measure 'Company Title' =
+			IF (
+			    HASONEVALUE ( Company[company_key] ),
+			    SELECTEDVALUE ( Company[company_name] ) & " (" & SELECTEDVALUE ( Company[ticker] ) & ") · "
+			        & SELECTEDVALUE ( Company[segment] ) & " · fiscal year ends in " & SELECTEDVALUE ( Company[fiscal_year_end] ),
+			    "Select one company"
+			)
+		displayFolder: Labels
+		lineageTag: acbb2e69-adb7-5ee6-bac9-c592b4ae0205
+
+	column Dummy
+		dataType: string
+		isHidden
+		lineageTag: 0bb7dccc-15b0-5dd7-a52d-0b06d685a150
+		summarizeBy: none
+		sourceColumn: Dummy
+
+	partition _Measures-0126afe7-ec0c-5eb5-a59b-701470868225 = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Dummy = text], {})
+				in
+				    Source
+

@@ -1,0 +1,65 @@
+table 'DQ Findings'
+	lineageTag: df1fb2c4-a52d-56e1-99d0-542ea8874d4b
+
+	column run_id
+		dataType: int64
+		isHidden
+		lineageTag: b4684ae8-083e-54a2-9b21-138594f26972
+		summarizeBy: none
+		sourceColumn: run_id
+
+	column check_name
+		dataType: string
+		lineageTag: b2d15ca1-58b4-5ece-adb2-e98ece8c3c8d
+		summarizeBy: none
+		sourceColumn: check_name
+
+	column severity
+		dataType: string
+		lineageTag: 65143fa1-c4bc-5609-a4ba-1d8700602ccb
+		summarizeBy: none
+		sourceColumn: severity
+
+	column company_key
+		dataType: int64
+		isHidden
+		lineageTag: 689a8b1c-be95-59a5-81ce-f1bd9be9815f
+		summarizeBy: none
+		sourceColumn: company_key
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 0c267d61-d96a-5802-8a5d-962673fdd7ce
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column metric
+		dataType: string
+		lineageTag: d99a41db-43ca-546f-8d47-80a6da876bf2
+		summarizeBy: none
+		sourceColumn: metric
+
+	column detail
+		dataType: string
+		lineageTag: 97893c3a-500d-53b1-a2b2-be04467dde8d
+		summarizeBy: none
+		sourceColumn: detail
+
+	column Ticker = RELATED ( Company[ticker] )
+		lineageTag: 1a28b1e7-9a85-59a7-a770-7dfebd6d6410
+		summarizeBy: none
+
+	column Quarter = RELATED ( 'Date'[quarter_label] )
+		lineageTag: 06c8f1c0-9639-5f4f-89d9-2e9d0609e084
+		summarizeBy: none
+
+	partition 'DQ Findings-a889edfb-9366-548a-975b-23878dd85586' = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema = "dq", Item = "v_check_findings_latest"]}[Data]
+				in
+				    Data
+

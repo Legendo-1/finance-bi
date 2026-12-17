@@ -1,0 +1,102 @@
+table Financials
+	lineageTag: 686e7acb-6ffe-59d8-a26d-ea484e4903fe
+
+	column company_key
+		dataType: int64
+		isHidden
+		lineageTag: 440bfbdb-c609-517e-93a8-ea913bec09db
+		summarizeBy: none
+		sourceColumn: company_key
+
+	column date_key
+		dataType: int64
+		isHidden
+		lineageTag: 86b220e9-403b-506e-9701-b5f8d6de4b8f
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column fiscal_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 8e76b176-f7f8-56a9-ab06-aac87ebeee4e
+		summarizeBy: none
+		sourceColumn: fiscal_year
+
+	column fiscal_quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 2e3a39a2-a3ba-5e64-85ea-25d6c3eef047
+		summarizeBy: none
+		sourceColumn: fiscal_quarter
+
+	column quarter_end_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 78da72fb-e56f-5415-9cf9-4494096463ba
+		summarizeBy: none
+		sourceColumn: quarter_end_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column revenue
+		dataType: double
+		isHidden
+		lineageTag: 50f8e240-b183-5138-9f74-c78f13431ebc
+		summarizeBy: sum
+		sourceColumn: revenue
+
+	column gross_profit
+		dataType: double
+		isHidden
+		lineageTag: ced91e12-643e-5b6e-a090-14eb68d99c04
+		summarizeBy: sum
+		sourceColumn: gross_profit
+
+	column gross_profit_is_derived
+		dataType: boolean
+		isHidden
+		lineageTag: abb78c95-cfa9-5d03-8625-0419953aab09
+		summarizeBy: none
+		sourceColumn: gross_profit_is_derived
+
+	column operating_income
+		dataType: double
+		isHidden
+		lineageTag: 8a874a20-8bb8-5b9e-8e1e-b498ff2ee0eb
+		summarizeBy: sum
+		sourceColumn: operating_income
+
+	column net_income
+		dataType: double
+		isHidden
+		lineageTag: c4cd3fe2-4451-594b-8044-60c4bcf17abd
+		summarizeBy: sum
+		sourceColumn: net_income
+
+	column operating_cash_flow
+		dataType: double
+		isHidden
+		lineageTag: 3736bc16-ca13-5f22-91f7-edef567153da
+		summarizeBy: sum
+		sourceColumn: operating_cash_flow
+
+	column capex
+		dataType: double
+		isHidden
+		lineageTag: 7ed21d95-51a3-50ff-87de-f3b82b753a08
+		summarizeBy: sum
+		sourceColumn: capex
+
+	column 'Fiscal Quarter' = "FY" & Financials[fiscal_year] & " Q" & Financials[fiscal_quarter]
+		lineageTag: 4c5ee20b-3487-5e07-a933-889662ae8495
+		summarizeBy: none
+
+	partition Financials-1d5ae702-a093-56e4-a0e0-7d5818873a50 = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(SqlServer, SqlDatabase),
+				    Data = Source{[Schema = "core", Item = "fact_financials"]}[Data]
+				in
+				    Data
+

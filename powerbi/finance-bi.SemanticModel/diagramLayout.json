@@ -1,0 +1,126 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 902.97692934820554,
+            "y": 666.36032241464409
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "82c4d6f9-1b45-52e2-a0f7-cfd6d6761e16",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 393.02663653941829,
+            "y": 333.76154270057395
+          },
+          "nodeIndex": "Company",
+          "nodeLineageTag": "6c12954e-8305-5dd0-8118-bfe9057f8f0c",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 380.498950075502,
+            "y": 961.89593741258227
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "c46b1c10-c351-5319-bd8c-3e01ebfd3300",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 309.799064762222,
+            "y": 659.34524085487328
+          },
+          "nodeIndex": "DQ Checks",
+          "nodeLineageTag": "35f1a17d-ed95-5fe5-a549-9b4303b09c77",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 92.426119201340043,
+            "y": 1286.7206448292882
+          },
+          "nodeIndex": "DQ Findings",
+          "nodeLineageTag": "df1fb2c4-a52d-56e1-99d0-542ea8874d4b",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 306.37904344941307
+          },
+          "nodeIndex": "Financials",
+          "nodeLineageTag": "686e7acb-6ffe-59d8-a26d-ea484e4903fe",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 268.29185255570678,
+            "y": -50
+          },
+          "nodeIndex": "Guidance",
+          "nodeLineageTag": "f33ec2f7-7d72-5c5c-bee7-6952c35fad1c",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 668.97692934820554,
+            "y": 698.07297812347724
+          },
+          "nodeIndex": "Lineage",
+          "nodeLineageTag": "4ece818f-b673-5d56-9704-3c8f82438ca2",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Alle tabeller",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Alle tabeller",
+  "defaultDiagram": "Alle tabeller"
+}
