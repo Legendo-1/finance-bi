@@ -11,6 +11,8 @@ __pycache__/
 # Runtime output and downloaded data (never committed)
 logs/
 data/raw/
+# Power BI file with imported data; the repository keeps the .pbit template instead
+*.pbix
 
 # Editors / OS
 .vscode/
