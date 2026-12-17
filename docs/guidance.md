@@ -27,7 +27,9 @@ Use the **GAAP** revenue range, because the actuals are GAAP. Qualcomm's Q2 FY25
 
 ## How the current file was made
 
-The 50 rows (5 companies × 10 releases, Jul 2024 – Nov 2026) were drafted semi-automatically: the earnings-release 8-Ks (item 2.02) were listed from the SEC submissions API, exhibit 99.1 was downloaded, and the outlook sentence was parsed with a pattern per company. The parsed values were compared with a manual reading of every quote, and the file is then checked by hand against `source_text` / `source_url`.
+The 50 rows (5 companies × 10 releases, Jul 2024 – Nov 2026) were drafted semi-automatically: the earnings-release 8-Ks (item 2.02) were listed from the SEC submissions API, exhibit 99.1 was downloaded, and the outlook sentence was parsed with a pattern per company. The parsed values were compared with a manual reading of every quote.
+
+**Verified 2026-12-17**: every row was checked against a fresh download of its release: the range (from the sentence, or from the Business Outlook table for Intel and Qualcomm; NVIDIA's "plus or minus 2%" recomputed), the fiscal quarter named in the release, and the release date. All 50 rows match.
 
 ## Editing
 
