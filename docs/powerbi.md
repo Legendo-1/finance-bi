@@ -1,8 +1,8 @@
 # Power BI report specification
 
 The report on top of `FinanceDW`: data model, relationships, DAX measures and four pages.
-The data model (sections 1–3) is in the repository as a Power BI Project, `powerbi/finance-bi.pbip`;
-the report pages (section 4) are built on it in Power BI Desktop.
+Model and pages are in the repository as a Power BI Project, `powerbi/finance-bi.pbip`
+(sections 1–3: model, section 4: pages). Screenshots: `docs/img/`.
 Everything the report needs is computed in SQL (quarters, fiscal labels, guidance keys, data quality);
 Power BI only imports, relates and aggregates.
 
@@ -79,8 +79,8 @@ last year = `quarter_seq − 4`).
 | `Lineage` | `value`, `fiscal_year`, `fiscal_quarter`, `mixed_restatement` → Don't summarize. `source_url`, `minus_url` → Web URL. |
 | `DQ Checks` | `affected_rows`, `run_id` → Don't summarize. |
 
-Amounts are in **USD** (not millions). Set **Display units = Billions** (1 decimal) on cards, axes and data labels,
-and on table/matrix value columns (Format → Specific column).
+Amounts are stored in **USD** (not millions) and shown in billions by the measures' format strings (below),
+so visuals use display units **None**; with Auto, Power BI would scale a second time.
 
 ### Calculated columns
 
@@ -129,7 +129,9 @@ Quarter = RELATED ( 'Date'[quarter_label] )
 Create an empty table for the measures: **Home → Enter data**, name it `_Measures`, load it,
 add the measures there, then hide its dummy column. Display folders as in the headings below.
 
-Formats: amounts `$#,0` (display units set on the visual), percentages `0.0%`, growth `+0.0%;-0.0%;0.0%`.
+Formats: amounts `$#,0,,,.0 "bn"` (each comma just before the decimal point divides by 1,000, so
+985,129,176,000 shows as `$985.1 bn`; guidance amounts and lineage values with two decimals),
+percentages `0.0%`, growth `+0.0%;-0.0%;0.0%`.
 
 ### Financials
 
@@ -412,84 +414,79 @@ IF (
 
 ## 4. Pages
 
-Pages 1–3: a **Segment** slicer (`Company[segment]`, dropdown) top right, synced across them
-(View → Sync slicers). Titles that use a measure: Format → Title → **fx** → field value.
+Canvas 1280 × 720. Each page has a title, a slicer top right, a row of cards and four visuals.
+"Latest full quarter" visuals filter `Date[Relative Quarter] = 0`; history visuals filter
+`Relative Quarter` between −19 and 0 (5 years; up to +1 on page 2 so Oracle's newest quarter shows).
+All filters are visual-level (Filters pane → "Filters on this visual").
 
 ### Page 1 — Overview
 
-Purpose: how the 20 companies and 5 segments did in the latest full quarter, and the trend behind it.
+How the 20 companies and 5 segments did in the latest full quarter, and the trend behind it.
 
-| Visual | Fields | Visual-level filter |
+| Visual | Fields | Filter |
 |---|---|---|
-| Text/card title | `[Overview Title]` | — |
-| 4 cards | `[Revenue]`, `[Revenue YoY %]`, `[Gross Margin %]`, `[Operating Margin %]` | `Date[Relative Quarter]` = 0 |
-| Matrix | Rows `Company[segment]` → `Company[ticker]`; values `[Revenue]`, `[Revenue YoY %]`, `[Gross Margin %]`, `[Operating Margin %]`, `[FCF Margin TTM %]` | `Relative Quarter` = 0 |
-| Line chart "Revenue by segment" | X `Date[quarter_label]`, Y `[Revenue]`, Legend `Company[segment]` | `Relative Quarter` between −19 and 0 (5 years) |
-| Scatter "Growth vs profitability" | X `[Revenue YoY %]`, Y `[Operating Margin %]`, Size `[Revenue TTM]`, Legend `Company[segment]`, Values `Company[ticker]` | `Relative Quarter` = 0 |
+| Card (title) | `[Overview Title]` | — |
+| Slicer (dropdown) | `Company[segment]` | — |
+| 4 cards | `[Revenue]`, `[Revenue YoY %]`, `[Gross Margin %]`, `[Operating Margin %]` | `Relative Quarter` = 0 |
+| Matrix "By segment" | Rows `Company[segment]`; `[Revenue]`, `[Revenue YoY %]`, `[Gross Margin %]`, `[Operating Margin %]`, `[FCF Margin TTM %]` | `Relative Quarter` = 0 |
+| Table "By company" | `Company[ticker]` + the same measures, sorted by revenue | `Relative Quarter` = 0 |
+| Line chart | X `Date[quarter_label]`, Y `[Revenue]`, legend `Company[segment]` | −19 … 0 |
+| Scatter | Values `Company[ticker]`, legend `Company[segment]`, X `[Revenue YoY %]`, Y `[Operating Margin %]`, size `[Revenue TTM]` | `Relative Quarter` = 0 |
 
-- Matrix: conditional formatting on `Revenue YoY %` (font color, red < 0 < green) and data bars on `Revenue`;
-  sort by `Revenue` descending.
-- Right-click the matrix row → **Drill through → Company detail** (set up on page 2).
-- Tooltip text box (small, footer): "Calendar quarters; a company's fiscal quarter is mapped to the calendar
-  quarter containing most of its days. Margins use only companies that report the line item."
+The segment totals are like-for-like (see Margins): Oracle and HPE have no gross margin in the company
+table and are left out of their segments' gross margin.
 
 ### Page 2 — Company detail
 
-Purpose: one company's history and where each number came from.
+One company's history and where each number came from. Slicer `Company[ticker]` (dropdown, single select,
+NVDA selected).
 
-Page setup: **Drill through** field `Company[ticker]` (so page 1 can drill here), plus a `Company[ticker]`
-slicer (dropdown, single select) for direct use.
-
-| Visual | Fields | Notes |
+| Visual | Fields | Filter |
 |---|---|---|
-| Title | `[Company Title]` | link icon to `Company[sec_filings_url]` (button → Action: Web URL, fx) optional |
+| Card (title) | `[Company Title]` | — |
 | 4 cards | `[Revenue TTM]`, `[Revenue YoY %]`, `[Operating Margin %]`, `[Free Cash Flow TTM]` | `Relative Quarter` = 0 |
-| Line & clustered column | X `Date[quarter_label]`; columns `[Revenue]`; lines `[Gross Margin %]`, `[Operating Margin %]` (secondary axis) | ORCL/HPE: gross margin line empty by design |
-| Clustered column "Cash flow" | X `Date[quarter_label]`; `[Operating Cash Flow]`, `[Capex]`, `[Free Cash Flow]` | |
-| Table "Quarterly figures" | `Date[quarter_label]`, `Financials[Fiscal Quarter]`, `[Revenue]`, `[Gross Profit]`, `[Operating Income]`, `[Net Income]`, `[Operating Cash Flow]`, `[Capex]` | sort by quarter descending |
-| Table "Lineage" | `Lineage[metric]`, `Lineage[value]`, `Lineage[method]`, `Lineage[tag]`, `Lineage[quarter_start]`, `Lineage[quarter_end]`, `Lineage[source_filed]`, `Lineage[source_url]`, `Lineage[minus_url]`, `Lineage[mixed_restatement]` | URL columns: Format → URL icon on |
+| Line and clustered column chart | X `Date[quarter_label]`; columns `[Revenue]`; lines `[Gross Margin %]`, `[Operating Margin %]` | −19 … +1 |
+| Clustered column chart "Cash flow" | X `Date[quarter_label]`; `[Operating Cash Flow]`, `[Capex]`, `[Free Cash Flow]` | −19 … +1 |
+| Table "Quarterly figures" | `Date[quarter_label]`, `Financials[Fiscal Quarter]`, `[Revenue]`, `[Operating Income]`, `[Net Income]`, `[Operating Cash Flow]`, `[Capex]` (no totals) | −19 … +1 |
+| Table "Lineage" | `Lineage[fiscal_year]`, `[fiscal_quarter]`, `[metric]`, `[value]`, `[method]`, `[tag]`, `[source_filed]`, `[source_url]` | — |
 
-- Clicking a column in the revenue chart cross-filters the lineage table to that quarter: "where did this
-  number come from" in one click. Method `fy_minus_9m` = full year (10-K) − nine months (10-Q),
-  `ytd_diff` = year-to-date difference, `direct` = reported as a quarter.
-- Conditional formatting: `mixed_restatement` = 1 → orange background (see the DQ page).
+Clicking a column in the revenue chart filters the lineage table to that quarter. Method `fy_minus_9m` =
+full year (10-K) − nine months (10-Q), `ytd_diff` = year-to-date difference, `direct` = reported as a quarter;
+`source_url` opens the filing on EDGAR.
 
 ### Page 3 — Actual vs guidance
 
-Purpose: how actual revenue compared with the company's own guidance range (5 companies × 10 quarters).
+Actual revenue against the company's own guidance range (5 companies × 10 quarters). Slicer
+`Company[ticker]` (single select, NVDA selected; filter `[Guidance Mid]` is not blank, so only guided
+companies are listed). The slicer does **not** filter the cards and the bar chart (page `visualInteractions`:
+NoFilter), so they always show all five companies.
 
-| Visual | Fields | Visual-level filter |
+| Visual | Fields | Filter |
 |---|---|---|
-| Slicer | `Company[ticker]` (tiles) | `[Guidance Mid]` is not blank (only guided companies) |
 | 4 cards | `[Quarters Above Range]`, `[Quarters Within Range]`, `[Quarters Below Range]`, `[Revenue vs Guidance Mid %]` | — |
-| Line chart | X `Date[quarter_label]`; `[Revenue]`, `[Guidance Low]`, `[Guidance High]`, `[Guidance Mid]` | `[Guidance Mid]` is not blank |
-| Clustered bar "Actual vs midpoint by company" | Y `Company[ticker]`, X `[Revenue vs Guidance Mid %]` | — |
-| Table | `Company[ticker]`, `Guidance[Fiscal Quarter]`, `Date[quarter_label]`, `Guidance[issued_date]`, `[Guidance Low]`, `[Guidance High]`, `[Guided Revenue]`, `[Revenue vs Guidance Mid %]`, `[Guidance Outcome]`, `Guidance[source_url]` | — |
+| Line chart | X `Date[quarter_label]`; `[Revenue]`, `[Guidance Low]`, `[Guidance High]`, `[Guidance Mid]` | `[Guidance Mid]` not blank |
+| Clustered bar chart | Y `Company[ticker]`, X `[Revenue vs Guidance Mid %]` | — |
+| Table | `Company[ticker]`, `Guidance[Fiscal Quarter]`, `Date[quarter_label]`, `Guidance[issued_date]`, `[Guidance Low]`, `[Guidance High]`, `[Guided Revenue]`, `[Revenue vs Guidance Mid %]`, `[Guidance Outcome]` (no totals) | — |
 
-- Line chart: low/high as dashed grey lines, mid dotted, revenue solid with markers. One company at a time
-  reads best (single-select slicer); with all selected, the lines are sums.
-- Table: `Company[ticker]` and `Date[quarter_label]` **must** be in the table — they are what filters
-  `Financials`, so `[Guided Revenue]` shows the actual for that row. Background of `[Guidance Outcome]`:
-  conditional formatting → Field value → `[Guidance Outcome Color]`.
-- Note in a text box: "Guidance = GAAP revenue range from the company's earnings release (8-K exhibit 99.1),
-  hand-checked; source link per row. Quarters not reported yet show as 'Not reported yet'."
+`Company[ticker]` and `Date[quarter_label]` must stay in the table: they are what filters `Financials`, so
+`[Guided Revenue]` shows the actual for that row.
 
 ### Page 4 — Data quality
 
-Purpose: show that the numbers are checked, and what is known to be imperfect.
+What is checked on every load, and what is known to be imperfect. Slicer `DQ Checks[severity]`.
 
 | Visual | Fields |
 |---|---|
-| 5 cards | `[Checks Run]`, `[Checks Passed]`, `[Checks With Warnings]`, `[Checks With Errors]`, `[Findings]` |
-| Card | `[Last DQ Run (UTC)]` |
-| Slicer | `DQ Checks[severity]` |
-| Table "Checks" | `DQ Checks[check_name]`, `DQ Checks[severity]`, `DQ Checks[status]`, `DQ Checks[affected_rows]`, `DQ Checks[description]` |
-| Table "Findings" | `DQ Findings[check_name]`, `DQ Findings[Ticker]`, `DQ Findings[Quarter]`, `DQ Findings[metric]`, `DQ Findings[detail]` |
+| 6 cards | `[Checks Run]`, `[Checks Passed]`, `[Checks With Warnings]`, `[Checks With Errors]`, `[Findings]`, `[Last DQ Run (UTC)]` |
+| Table "Checks" | `DQ Checks[check_name]`, `[severity]`, `[status]`, `[affected_rows]`, `[description]`, sorted by findings |
+| Table "Findings" | `DQ Findings[check_name]`, `[Ticker]`, `[Quarter]`, `[metric]`, `[detail]` |
 
-- `status` background: Field value → `[DQ Status Color]`. Sort checks by severity, then affected rows.
-- Clicking a check filters the findings table (relationship on `check_name`).
-- Text box: "error = data wrong, the pipeline run fails; warning = known limit of the source data, reviewed;
-  info = expected. Checks run after every load (`python -m pipeline dq`); this page shows the newest run."
+Clicking a check filters the findings (relationship on `check_name`).
+
+### Possible additions
+
+Conditional formatting (`[Guidance Outcome Color]`, `[DQ Status Color]` as background "Field value"),
+drill-through from the overview table to the company page, and syncing the segment slicer across pages.
 
 ## 5. Verify the finished report
 

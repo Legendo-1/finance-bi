@@ -1,0 +1,138 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "dq_checks",
+  "position": {
+    "x": 16,
+    "y": 176,
+    "z": 9000,
+    "height": 250,
+    "width": 1248,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DQ Checks"
+                    }
+                  },
+                  "Property": "check_name"
+                }
+              },
+              "queryRef": "DQ Checks.check_name",
+              "nativeQueryRef": "check_name",
+              "displayName": "Check"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DQ Checks"
+                    }
+                  },
+                  "Property": "severity"
+                }
+              },
+              "queryRef": "DQ Checks.severity",
+              "nativeQueryRef": "severity",
+              "displayName": "Severity"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DQ Checks"
+                    }
+                  },
+                  "Property": "status"
+                }
+              },
+              "queryRef": "DQ Checks.status",
+              "nativeQueryRef": "status",
+              "displayName": "Status"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DQ Checks"
+                    }
+                  },
+                  "Property": "affected_rows"
+                }
+              },
+              "queryRef": "DQ Checks.affected_rows",
+              "nativeQueryRef": "affected_rows",
+              "displayName": "Findings"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DQ Checks"
+                    }
+                  },
+                  "Property": "description"
+                }
+              },
+              "queryRef": "DQ Checks.description",
+              "nativeQueryRef": "description",
+              "displayName": "What it checks"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "DQ Checks"
+                  }
+                },
+                "Property": "affected_rows"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Checks (error = run fails; warning = known limit of the source; click a check to filter the findings)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

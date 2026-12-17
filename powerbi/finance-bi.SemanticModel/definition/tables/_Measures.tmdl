@@ -2,34 +2,34 @@ table _Measures
 	lineageTag: 82c4d6f9-1b45-52e2-a0f7-cfd6d6761e16
 
 	measure Revenue = SUM ( Financials[revenue] )
-		formatString: $#,0;-$#,0;$#,0
+		formatString: $#,0,,,.0 "bn";-$#,0,,,.0 "bn";$#,0,,,.0 "bn"
 		displayFolder: Financials
 		lineageTag: 768d38e9-a779-5a6b-8ebc-641aaca76a51
 
 	measure 'Gross Profit' = SUM ( Financials[gross_profit] )
-		formatString: $#,0;-$#,0;$#,0
+		formatString: $#,0,,,.0 "bn";-$#,0,,,.0 "bn";$#,0,,,.0 "bn"
 		displayFolder: Financials
 		lineageTag: 5d38eff9-9b93-560f-93e2-dd7477ffb0ef
 
 	measure 'Operating Income' = SUM ( Financials[operating_income] )
-		formatString: $#,0;-$#,0;$#,0
+		formatString: $#,0,,,.0 "bn";-$#,0,,,.0 "bn";$#,0,,,.0 "bn"
 		displayFolder: Financials
 		lineageTag: da0bfd2f-a0e9-52d3-84e8-47a86aee2793
 
 	measure 'Net Income' = SUM ( Financials[net_income] )
-		formatString: $#,0;-$#,0;$#,0
+		formatString: $#,0,,,.0 "bn";-$#,0,,,.0 "bn";$#,0,,,.0 "bn"
 		displayFolder: Financials
 		lineageTag: 76a13ea3-16ff-5e4e-9864-0800022ee1ba
 
 	measure 'Operating Cash Flow' = SUM ( Financials[operating_cash_flow] )
-		formatString: $#,0;-$#,0;$#,0
+		formatString: $#,0,,,.0 "bn";-$#,0,,,.0 "bn";$#,0,,,.0 "bn"
 		displayFolder: Financials
 		lineageTag: 65a4c152-43f7-5f00-bb7e-a5f6237aef0c
 
 	measure Capex =
 			-- positive = cash spent
 			SUM ( Financials[capex] )
-		formatString: $#,0;-$#,0;$#,0
+		formatString: $#,0,,,.0 "bn";-$#,0,,,.0 "bn";$#,0,,,.0 "bn"
 		displayFolder: Financials
 		lineageTag: 2842782f-025d-5d72-a2f8-8cd343f60050
 
@@ -42,7 +42,7 @@ table _Measures
 			    ),
 			    Financials[operating_cash_flow] - Financials[capex]
 			)
-		formatString: $#,0;-$#,0;$#,0
+		formatString: $#,0,,,.0 "bn";-$#,0,,,.0 "bn";$#,0,,,.0 "bn"
 		displayFolder: Financials
 		lineageTag: a637f579-f44a-5340-9923-4867231569eb
 
@@ -85,7 +85,7 @@ table _Measures
 			        REMOVEFILTERS ( 'Date' ),
 			        TREATAS ( SELECTCOLUMNS ( SelectedSeqs, "seq", 'Date'[quarter_seq] - 4 ), 'Date'[quarter_seq] )
 			    )
-		formatString: $#,0;-$#,0;$#,0
+		formatString: $#,0,,,.0 "bn";-$#,0,,,.0 "bn";$#,0,,,.0 "bn"
 		displayFolder: Growth & TTM
 		lineageTag: 7c016dc7-7d03-5350-a801-af3bf99fbb05
 
@@ -118,7 +118,7 @@ table _Measures
 			            'Date'[quarter_seq] <= LastSeq
 			        )
 			)
-		formatString: $#,0;-$#,0;$#,0
+		formatString: $#,0,,,.0 "bn";-$#,0,,,.0 "bn";$#,0,,,.0 "bn"
 		displayFolder: Growth & TTM
 		lineageTag: f81a3c4b-018e-5035-ab82-59294c749f96
 
@@ -143,7 +143,7 @@ table _Measures
 			            'Date'[quarter_seq] <= LastSeq
 			        )
 			)
-		formatString: $#,0;-$#,0;$#,0
+		formatString: $#,0,,,.0 "bn";-$#,0,,,.0 "bn";$#,0,,,.0 "bn"
 		displayFolder: Growth & TTM
 		lineageTag: 6eb01dc0-3ba9-53ee-8c40-ff648a48035b
 
@@ -161,17 +161,17 @@ table _Measures
 		lineageTag: 42ba6e2f-e9c6-5e51-802f-56f94198f087
 
 	measure 'Guidance Low' = SUM ( Guidance[revenue_low] )
-		formatString: $#,0;-$#,0;$#,0
+		formatString: $#,0,,,.00 "bn";-$#,0,,,.00 "bn";$#,0,,,.00 "bn"
 		displayFolder: Guidance
 		lineageTag: ca883fe9-6507-5e59-9a9c-c5d70bab2f9a
 
 	measure 'Guidance High' = SUM ( Guidance[revenue_high] )
-		formatString: $#,0;-$#,0;$#,0
+		formatString: $#,0,,,.00 "bn";-$#,0,,,.00 "bn";$#,0,,,.00 "bn"
 		displayFolder: Guidance
 		lineageTag: 2ee85de8-a42e-52e0-8657-354d88478fd5
 
 	measure 'Guidance Mid' = SUM ( Guidance[revenue_mid] )
-		formatString: $#,0;-$#,0;$#,0
+		formatString: $#,0,,,.00 "bn";-$#,0,,,.00 "bn";$#,0,,,.00 "bn"
 		displayFolder: Guidance
 		lineageTag: fb660a1f-9052-5273-adf3-ccbbf6558a82
 
@@ -179,7 +179,7 @@ table _Measures
 			-- Actual revenue, only where a guidance row is in context (avoids phantom rows in tables that mix
 			-- Guidance columns with Company/Date columns).
 			IF ( NOT ISEMPTY ( Guidance ), [Revenue] )
-		formatString: $#,0;-$#,0;$#,0
+		formatString: $#,0,,,.00 "bn";-$#,0,,,.00 "bn";$#,0,,,.00 "bn"
 		displayFolder: Guidance
 		lineageTag: 222b7979-8a1a-53c8-b9c1-2fd16a202313
 

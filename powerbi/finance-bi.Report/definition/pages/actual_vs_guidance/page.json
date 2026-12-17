@@ -4,5 +4,32 @@
   "displayName": "Actual vs guidance",
   "displayOption": "FitToPage",
   "height": 720,
-  "width": 1280
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "ag_ticker",
+      "target": "ag_above",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ag_ticker",
+      "target": "ag_within",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ag_ticker",
+      "target": "ag_below",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ag_ticker",
+      "target": "ag_vsmid",
+      "type": "NoFilter"
+    },
+    {
+      "source": "ag_ticker",
+      "target": "ag_bar",
+      "type": "NoFilter"
+    }
+  ]
 }

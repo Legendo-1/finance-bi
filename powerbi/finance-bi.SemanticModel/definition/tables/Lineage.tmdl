@@ -37,7 +37,7 @@ table Lineage
 
 	column value
 		dataType: double
-		formatString: #,0
+		formatString: $#,0,,,.00 "bn";-$#,0,,,.00 "bn";$#,0,,,.00 "bn"
 		lineageTag: 43cb5eb8-1cf6-52fd-b312-b6343eb33919
 		summarizeBy: none
 		sourceColumn: value

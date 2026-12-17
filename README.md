@@ -18,15 +18,16 @@ with each company's own guidance.
 
 ## Screenshots
 
-<!-- Add after building the report (docs/powerbi.md), e.g.:
 ![Overview](docs/img/overview.png)
+
 ![Company detail](docs/img/company_detail.png)
+
 ![Actual vs guidance](docs/img/guidance.png)
+
 ![Data quality](docs/img/data_quality.png)
--->
-*Screenshots of the four report pages (Overview, Company detail, Actual vs guidance, Data quality) will be
-added here.* The report is a Power BI Project in [`powerbi/`](powerbi/) (text files, no data: open
-`finance-bi.pbip` and refresh), specified in [docs/powerbi.md](docs/powerbi.md).
+
+The report is a Power BI Project in [`powerbi/`](powerbi/) (text files, no data: open `finance-bi.pbip`
+and refresh), documented in [docs/powerbi.md](docs/powerbi.md).
 
 ## Data flow
 
