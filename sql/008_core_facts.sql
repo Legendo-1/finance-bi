@@ -1,4 +1,5 @@
 -- 008: quarterly facts.
+--   core.v_metric_period   one value per company / metric / reported period (quarter, H1, 9M, FY)
 --   core.v_metric_quarter  long: one row per company / calendar quarter / metric, with lineage
 --   core.fact_financials   wide: one row per company / calendar quarter, one column per metric (for Power BI)
 USE FinanceDW;
@@ -8,7 +9,11 @@ GO
 How a quarterly value is found (see docs/decisions.md):
   1. Facts from 10-Q/10-K filings in USD whose tag is in core.tag_mapping.
   2. Restatements: the same tag and period appears in several filings (original + later comparatives).
-     Keep the value from the latest filed one.
+     Keep the latest value filed within 18 months after the period end: the original filing or the
+     comparative a year later. A 10-K also repeats the full year two years back, and that copy may be
+     restated for a later divestiture (WDC without flash, Dell without VMware) while the nine-month
+     figures are not, so full year - nine months would mix two bases. Later copies are used only for
+     periods never filed within 18 months.
   3. Tag priority: if several mapped tags cover the same period, keep the lowest priority number.
   4. Classify each period by length: 1 = quarter, 2 = half year, 3 = nine months, 4 = full year.
      Income statements report quarters directly; cash flow statements only report year-to-date (YTD),
@@ -20,12 +25,16 @@ How a quarterly value is found (see docs/decisions.md):
      Fiscal year/quarter come from the company's fiscal year end month (dim_company), never from the
      filing's fy/fp fields, which describe the filing and not the fact (and are sometimes wrong).
 */
-CREATE OR ALTER VIEW core.v_metric_quarter
+CREATE OR ALTER VIEW core.v_metric_period
 AS
 WITH facts AS (
     SELECT d.company_key, m.metric, m.priority, f.tag, f.period_start, f.period_end, f.val, f.accn, f.filed,
            ROW_NUMBER() OVER (PARTITION BY f.cik, f.tag, f.period_start, f.period_end
-                              ORDER BY f.filed DESC, f.accn DESC) AS rn_latest
+                              ORDER BY CASE WHEN f.filed <= DATEADD(month, 18, f.period_end) THEN 0 ELSE 1 END,
+                                       f.filed DESC, f.accn DESC) AS rn_latest,
+           -- the value as first reported: differs from val when the period was restated
+           FIRST_VALUE(f.val) OVER (PARTITION BY f.cik, f.tag, f.period_start, f.period_end
+                                    ORDER BY f.filed, f.accn ROWS UNBOUNDED PRECEDING) AS first_val
     FROM stg.companyfacts AS f
     JOIN core.tag_mapping AS m ON m.tag = f.tag
     JOIN core.dim_company AS d ON d.cik = f.cik
@@ -34,14 +43,15 @@ WITH facts AS (
       AND (f.form LIKE '10-Q%' OR f.form LIKE '10-K%')
 ),
 best_tag AS (
-    SELECT company_key, metric, tag, period_start, period_end, val, accn, filed,
+    SELECT company_key, metric, tag, period_start, period_end, val, accn, filed, first_val,
            ROW_NUMBER() OVER (PARTITION BY company_key, metric, period_start, period_end
                               ORDER BY priority) AS rn_tag
     FROM facts
     WHERE rn_latest = 1
 ),
-periods AS (
+classified AS (
     SELECT b.company_key, b.metric, b.tag, b.period_start, b.period_end, b.val, b.accn, b.filed,
+           b.first_val,
            CASE WHEN x.days BETWEEN  80 AND 100 THEN 1
                 WHEN x.days BETWEEN 170 AND 190 THEN 2
                 WHEN x.days BETWEEN 260 AND 285 THEN 3
@@ -50,30 +60,45 @@ periods AS (
     FROM best_tag AS b
     CROSS APPLY (SELECT DATEDIFF(day, b.period_start, b.period_end) AS days) AS x
     WHERE b.rn_tag = 1
+)
+SELECT company_key, metric, tag, period_start, period_end, val, accn, filed, first_val, n_quarters
+FROM classified
+WHERE n_quarters IS NOT NULL;
+GO
+
+CREATE OR ALTER VIEW core.v_metric_quarter
+AS
+WITH periods AS (
+    -- Each period next to the previous one with the same start date (Q1 -> H1 -> 9M -> FY).
+    SELECT company_key, metric, tag, period_start, period_end, val, accn, filed, first_val, n_quarters,
+           LAG(n_quarters) OVER (PARTITION BY company_key, metric, period_start ORDER BY n_quarters, period_end) AS prev_n,
+           LAG(period_end) OVER (PARTITION BY company_key, metric, period_start ORDER BY n_quarters, period_end) AS prev_end,
+           LAG(val)        OVER (PARTITION BY company_key, metric, period_start ORDER BY n_quarters, period_end) AS prev_val,
+           LAG(first_val)  OVER (PARTITION BY company_key, metric, period_start ORDER BY n_quarters, period_end) AS prev_first_val,
+           LAG(accn)       OVER (PARTITION BY company_key, metric, period_start ORDER BY n_quarters, period_end) AS prev_accn
+    FROM core.v_metric_period
 ),
 quarter_values AS (
-    -- reported directly as a 3-month period
+    -- direct:  reported as a 3-month period.
+    -- derived: YTD minus the previous YTD with the same start date (H1 - Q1, 9M - H1, FY - 9M).
+    -- mixed_restatement = 1 when exactly one side of a subtraction was restated by more than 1%: the
+    -- two figures may be on different bases (Dell FY2021: full year restated without VMware, nine
+    -- months not), so the quarter can be wrong. No date rule fixes every case; data quality reports these.
     SELECT company_key, metric, tag,
-           period_start AS quarter_start, period_end AS quarter_end, val,
-           CAST('direct' AS varchar(12)) AS method,
-           accn AS source_accn, filed AS source_filed, CAST(NULL AS varchar(20)) AS minus_accn
+           CASE WHEN n_quarters = 1 THEN period_start ELSE DATEADD(day, 1, prev_end) END AS quarter_start,
+           period_end AS quarter_end,
+           CASE WHEN n_quarters = 1 THEN val ELSE val - prev_val END AS val,
+           CAST(CASE n_quarters WHEN 1 THEN 'direct' WHEN 4 THEN 'fy_minus_9m' ELSE 'ytd_diff' END
+                AS varchar(12)) AS method,
+           CAST(CASE WHEN n_quarters > 1
+                      AND (CASE WHEN ABS(val - first_val) > 0.01 * ABS(first_val) THEN 1 ELSE 0 END)
+                       <> (CASE WHEN ABS(prev_val - prev_first_val) > 0.01 * ABS(prev_first_val) THEN 1 ELSE 0 END)
+                     THEN 1 ELSE 0 END AS bit) AS mixed_restatement,
+           accn AS source_accn, filed AS source_filed,
+           CAST(CASE WHEN n_quarters > 1 THEN prev_accn END AS varchar(20)) AS minus_accn
     FROM periods
     WHERE n_quarters = 1
-
-    UNION ALL
-
-    -- derived: YTD minus the previous YTD with the same start date
-    SELECT cur.company_key, cur.metric, cur.tag,
-           DATEADD(day, 1, prev.period_end), cur.period_end, cur.val - prev.val,
-           CASE cur.n_quarters WHEN 4 THEN 'fy_minus_9m' ELSE 'ytd_diff' END,
-           cur.accn, cur.filed, prev.accn
-    FROM periods AS cur
-    JOIN periods AS prev
-      ON  prev.company_key  = cur.company_key
-      AND prev.metric       = cur.metric
-      AND prev.period_start = cur.period_start
-      AND prev.n_quarters   = cur.n_quarters - 1
-    WHERE cur.n_quarters BETWEEN 2 AND 4
+       OR prev_n = n_quarters - 1
 ),
 labelled AS (
     SELECT q.*,
@@ -102,7 +127,7 @@ ranked AS (
     FROM labelled AS l
 )
 SELECT company_key, date_key, fiscal_year, fiscal_quarter, metric, val AS value,
-       method, tag, quarter_start, quarter_end, source_accn, source_filed, minus_accn
+       method, mixed_restatement, tag, quarter_start, quarter_end, source_accn, source_filed, minus_accn
 FROM ranked
 WHERE rn = 1;
 GO

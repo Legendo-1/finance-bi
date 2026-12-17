@@ -33,6 +33,7 @@ INSERT INTO core.tag_mapping (metric, tag, priority, note) VALUES
     ('operating_income',    'OperatingIncomeLoss',                                 1, NULL),
     ('net_income',          'NetIncomeLoss',                                       1, N'Attributable to the parent (excl. non-controlling interests)'),
     ('operating_cash_flow', 'NetCashProvidedByUsedInOperatingActivities',          1, N'Total incl. discontinued operations; reported YTD only'),
+    ('operating_cash_flow', 'NetCashProvidedByUsedInOperatingActivitiesContinuingOperations', 2, N'Used by INTC in its 2018 10-Qs'),
     ('capex',               'PaymentsToAcquirePropertyPlantAndEquipment',          1, N'Positive number (cash outflow); reported YTD only'),
     ('capex',               'PaymentsToAcquireProductiveAssets',                   2, N'Used by AMZN, HPE, NVDA, QCOM');
 

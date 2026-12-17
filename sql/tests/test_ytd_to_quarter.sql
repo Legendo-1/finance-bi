@@ -26,7 +26,9 @@ DECLARE @company_key int = SCOPE_IDENTITY();
      Q2 2023-12-31 .. 2024-03-30   calendar 2024 Q1
      Q3 2024-03-31 .. 2024-06-29   calendar 2024 Q2
      Q4 2024-06-30 .. 2024-09-28   calendar 2024 Q3
-   Filings: A1-A3 = the 10-Qs, K1 = the 10-K, B2 = next year's Q2 10-Q (restated comparative), E1 = 8-K */
+   Filings: A1-A3 = the 10-Qs, K1 = the 10-K, B2 = next year's Q2 10-Q (restated comparative), E1 = 8-K,
+            K3 = the 10-K two years later (full year restated, more than 18 months after the period),
+            C1 = a late filing that is the only source for its period */
 DECLARE @RFCC varchar(100) = 'RevenueFromContractWithCustomerExcludingAssessedTax';
 
 INSERT INTO stg.companyfacts (cik, taxonomy, tag, unit, period_start, period_end, val, accn, form, filed, run_id)
@@ -42,6 +44,8 @@ FROM (VALUES
     (@RFCC,      '2023-10-01', '2024-06-29', 330, 'TEST-A3', '10-Q', '2024-08-01'), -- nine months YTD
     (@RFCC,      '2023-10-01', '2024-09-28', 470, 'TEST-K1', '10-K', '2024-11-01'), -- full year
     (@RFCC,      '2024-06-30', '2024-09-28', 470, 'TEST-K1', '10-K', '2024-11-01'), -- mis-tagged Q4 (= FY): loses
+    (@RFCC,      '2023-10-01', '2024-09-28', 900, 'TEST-K3', '10-K', '2026-11-01'), -- restated > 18 months later: ignored
+    ('NetIncomeLoss', '2023-10-01', '2023-12-30', 7, 'TEST-C1', '10-Q', '2026-05-01'), -- only source, late: used
     -- cost of revenue, Q1 only: gross profit must be derived as 100 - 40 = 60
     ('CostOfRevenue', '2023-10-01', '2023-12-30', 40, 'TEST-A1', '10-Q', '2024-02-01'),
     -- operating cash flow: only year-to-date, as in real cash flow statements
@@ -58,9 +62,10 @@ DECLARE @expected TABLE (
 
 INSERT INTO @expected VALUES
     ('revenue',             20234, 2024, 1, 100, 'direct',      N'Q1 direct; 8-K and lower-priority tag ignored'),
-    ('revenue',             20241, 2024, 2, 115, 'direct',      N'Q2 restatement: latest filed wins'),
+    ('revenue',             20241, 2024, 2, 115, 'direct',      N'Q2 restatement: latest filed within 18 months wins'),
     ('revenue',             20242, 2024, 3, 120, 'direct',      N'Q3 from priority-2 tag (tag switch)'),
-    ('revenue',             20243, 2024, 4, 140, 'fy_minus_9m', N'Q4 = FY 470 - 9M 330, beats mis-tagged Q4'),
+    ('revenue',             20243, 2024, 4, 140, 'fy_minus_9m', N'Q4 = FY 470 - 9M 330, beats mis-tagged Q4 and the late FY restatement'),
+    ('net_income',          20234, 2024, 1,   7, 'direct',      N'Late filing used when it is the only source'),
     ('cost_of_revenue',     20234, 2024, 1,  40, 'direct',      N'Cost of revenue Q1'),
     ('operating_cash_flow', 20234, 2024, 1,  30, 'direct',      N'OCF Q1 = 3-month YTD'),
     ('operating_cash_flow', 20241, 2024, 2,  40, 'ytd_diff',    N'OCF Q2 = H1 70 - Q1 30'),

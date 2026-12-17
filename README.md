@@ -18,8 +18,9 @@ python -m pipeline init-db   # create FinanceDW, schemas and tables (safe to re-
 python -m pipeline extract   # load new SEC filings into staging (incremental)
 python -m pipeline load-guidance  # load data/guidance.csv (see docs/guidance.md)
 python -m pipeline transform # rebuild the core layer (dimensions, facts) from staging
+python -m pipeline dq        # data quality checks (exit 1 on errors; results in dq.*)
 pytest                       # unit tests (no network or database needed)
-python -m pipeline test-sql   # SQL tests of the quarterly logic (rolled back, DB unchanged)
+python -m pipeline test-sql   # SQL tests: quarterly logic and DQ checks (rolled back, DB unchanged)
 ```
 
 ## Repository layout
